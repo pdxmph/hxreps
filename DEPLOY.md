@@ -4,7 +4,7 @@ Live at https://hxreps.puddingtime.net (Cloudflare Worker `hxreps`, static asset
 
 ## What this is
 
-`public/index.html` is the whole site. One self-contained file: markup, CSS and JavaScript inline. No build step, no backend, no framework. No analytics script in the page (see Storage and privacy).
+`public/index.html` is the whole site. One self-contained file: markup, CSS and JavaScript inline. No build step, no backend, no framework. Analytics is NeatStats (see Storage and privacy).
 
 ## Requirements
 
@@ -18,12 +18,13 @@ Live at https://hxreps.puddingtime.net (Cloudflare Worker `hxreps`, static asset
 - Outbound links go to `docs.helix-editor.com` and open in a new tab.
 
 If you set a Content-Security-Policy, it needs:
-`default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com`
+`default-src 'self'; script-src 'unsafe-inline' https://neatstats.net; connect-src https://neatstats.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com`
 
 ## Storage and privacy
 
-- Progress (stars, sprint best, tutorial ticks) is kept in the visitor's browser under the `localStorage` key `helix-reps-v2`. The page itself sends nothing anywhere. No cookies.
-- The site is registered with NeatStats. `<head>` carries its domain verification tag (`neatstats_verification`); keep it, or NeatStats loses verification. NeatStats tracks without any script in the page, so the CSP above needs no NeatStats entry. If a NeatStats script is ever added, add its domains to `script-src` and `connect-src` in `public/_headers`.
+- Progress (stars, sprint best, tutorial ticks) is kept in the visitor's browser under the `localStorage` key `helix-reps-v2`. Nothing else is sent anywhere. No cookies.
+- The site is registered with NeatStats. `<head>` carries its domain verification tag (`neatstats_verification`); keep it, or NeatStats loses verification.
+- NeatStats counts visits: `<head>` loads `https://neatstats.net/view.js`, which posts the page URL and referrer to `neatstats.net/view` with no cookies, and sends nothing when the browser has Do Not Track or Global Privacy Control on. Visiting the site with `#neatstats-ignore` stops counting your own visits from that browser (`#neatstats-count` undoes it). The CSP allows `neatstats.net` in `script-src` and `connect-src`; keep both, or the script is blocked and nothing is counted.
 
 ## Done
 
