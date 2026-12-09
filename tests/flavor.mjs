@@ -10,7 +10,7 @@ t('hel: one-char marker is a point before it', () => { const S = E.newState('ab\
 t('hel: empty pair is a point', () => { const S = E.newState('ab\n', [[1, 1, true]], 0, 'hel'); assert.deepEqual(S.sels, [{ a: 1, h: 1, pt: true }]); });
 t('hel: longer marker is an active region', () => { const S = E.newState('abc\n', [[0, 1]], 0, 'hel'); assert.deepEqual(S.sels, [{ a: 0, h: 1 }]); });
 t('FLAV.helix keeps every drill in order', () => {
-  assert.deepEqual(E.FLAV.helix.all.map(d => d.id), E.STAGES.flatMap(s => s.drills).map(d => d.id)); });
+  assert.deepEqual(E.FLAV.helix.all.map(d => d.id), E.STAGES.flatMap(s => s.drills).filter(d => d.only !== 'hel').map(d => d.id)); });
 const fake = () => [{ name: 'A', drills: [
   { id: 'x', task: 'X', start: '⟦a⟧b', goal: 'b', sol: 'd', hel: false },
   { id: 'y', task: 'Y', start: '⟦a⟧b', goal: 'b', sol: 'd', hel: { sol: 'g c', start: 'a⟦⟧b' } },
