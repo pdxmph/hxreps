@@ -51,7 +51,8 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .stats{display:flex;gap:18px;align-items:baseline;font-variant-numeric:tabular-nums}
 .stats b{font-weight:600}
 .stats .st{color:var(--star)}
-.modes{display:flex;gap:6px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes .flavor{display:flex;gap:6px;margin-left:auto}
 .modes button{background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 14px}
 .modes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 
@@ -74,7 +75,7 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .task{font-size:20px;font-weight:500;margin:0;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
 .chip{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-.chip.vim .lab{color:var(--muted)}
+.chip.vim .lab,.chip.helix .lab{color:var(--muted)}
 .chip.hx .lab{color:var(--ok);font-weight:600}
 .link.doc{margin-left:auto;font-size:13px}
 .next .link.doc{margin-left:0}
@@ -145,7 +146,7 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
   <header class="top">
     <div>
       <h1>Helix Reps</h1>
-      <p class="sub">Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.</p>
+      <p class="sub" id="sub">Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.</p>
     </div>
     <div class="stats"><span id="rank"></span><span class="st" id="starcount"></span></div>
   </header>
@@ -153,6 +154,7 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
     <button id="mTut" aria-pressed="false">Tutorial</button>
     <button id="mLadder" aria-pressed="true">Ladder</button>
     <button id="mSprint" aria-pressed="false">Sprint · 60s</button>
+    <div class="flavor" role="group" aria-label="Keymap"><button id="fHelix" aria-pressed="true">Helix</button><button id="fHel" aria-pressed="false">Hel</button></div>
   </div>
   <div class="grid">
     <nav id="stages" aria-label="Stages"></nav>
@@ -163,7 +165,7 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
   <footer>
     <div class="frow"><span><kbd>Tab</kbd> retry / skip</span><span><kbd>Enter</kbd> next, once solved</span><span><kbd>Ctrl-[</kbd> also works as Esc</span>
     <span class="sp"><button class="link" id="unlock"></button><button class="link" id="wipe">Reset progress</button></span></div>
-    <div class="frow fine"><span>Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.</span><span>© 2026 Mike Hall · MIT licence · <a class="link" href="https://github.com/pdxmph/hxreps" target="_blank" rel="noopener">Source</a></span></div>
+    <div class="frow fine"><span id="credit">Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.</span><span>© 2026 Mike Hall · MIT licence · <a class="link" href="https://github.com/pdxmph/hxreps" target="_blank" rel="noopener">Source</a></span></div>
   </footer>
 </div>
 
@@ -970,11 +972,13 @@ const store={data:{stars:{},sprint:0,all:false},
   load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(this.data,r);}catch(e){}},
   save(){try{localStorage.setItem(KEY,JSON.stringify(this.data));}catch(e){}}};
 store.load();
+// Helix progress stays at the top level (as saved before Hel existed); Hel's lives under store.data.hel.
+function prog(){if(app.flavor!=='hel')return store.data;return store.data.hel=store.data.hel||{stars:{},sprint:0,tut:{}};}
 
 const $=id=>document.getElementById(id);
 const card=$('card');
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const show=k=>k==='Enter'?'⏎':k==='Backspace'?'⌫':k.startsWith('A-')?'Alt-'+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k;
+const show=k=>k==='Enter'?'⏎':k==='Backspace'?'⌫':k.startsWith('A-')?(app.flavor==='hel'?'M-':'Alt-')+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k;
 const kbds=ks=>ks.map(k=>'<kbd>'+esc(show(k))+'</kbd>').join(' ');
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
@@ -988,14 +992,20 @@ const DRILLDOC={wd:'mov',d:'chg',ec:'chg',vwwd:'selmode',semi:'sel',A:'chg',I:'c
  CCi:'sel',check:'sel',quote:'sel','%s':'sel',alts:'sel',gd:'sel',comma:'sel',cmt:'sel',uncmt:'sel',value:'goto',quoted:'textobj',indent:'chg',dedent:'chg',incr:'chg',dupblock:'textobj',
  'r-redo':'chg','r-w':'cmds','r-file':'space','r-buf':'space','r-grep':'space','r-clipy':'space','r-clipp':'space','r-reflow':'cmds','r-gw':'goto','r-gdot':'goto','r-para':'unimp','r-rec':'chg','r-play':'chg','r-altd':'chg','r-pal':'space'};
 const TUTDOC=['mov','selmode','sel','chg','textobj','keymap','sel','keymap'];
-const docLink=k=>{const d=DOCS[k]||DOCS.keymap;return'<a class="link doc" href="'+DOC+d[1]+'" target="_blank" rel="noopener">Helix docs: '+esc(d[0])+' ↗</a>';};
+const HELDOC='https://github.com/helheim-emacs/hel/blob/main/docs/keybindings.org';
+const docLink=k=>{if(app.flavor==='hel')return'<a class="link doc" href="'+HELDOC+'" target="_blank" rel="noopener">Hel docs: Keybindings ↗</a>';const d=DOCS[k]||DOCS.keymap;return'<a class="link doc" href="'+DOC+d[1]+'" target="_blank" rel="noopener">Helix docs: '+esc(d[0])+' ↗</a>';};
+const modeTag=S=>S.flavor==='hel'?(S.mode==='insert'?'INS':S.ext?'EXT':'NOR'):({normal:'NOR',insert:'INS',select:'SEL'}[S.mode]);
+const COPY={helix:{sub:'Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.',
+  credit:'Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.',native:'hx native',hx:'hx'},
+ hel:{sub:'Hel practice for Helix users moving to Emacs, editing Markdown, YAML and config files. Needs a hardware keyboard.',
+  credit:'Bindings follow Hel\'s default keymap (<a class="link" href="'+HELDOC+'" target="_blank" rel="noopener">keybindings</a>). Not affiliated with Hel or Helix.',native:'Hel native',hx:'hel'}};
 const app={flavor:'helix',mode:'ladder',d:null,S:null,solved:false,peeked:false,tape:[],typed:[],misses:0,lastStars:0,flash:'',wipeArmed:false,
   sprint:{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null,end:0}};
 
-function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=cur().stages[i-1].drills;return p.filter(d=>store.data.stars[d.id]).length>=Math.ceil(p.length*.6);}
+function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=cur().stages[i-1].drills;return p.filter(d=>prog().stars[d.id]).length>=Math.ceil(p.length*.6);}
 function load(d){app.d=d;app.solved=false;app.peeked=false;app.tape=[];app.typed=[];app.misses=0;
   app.S=d.recall?null:newState(d.text,d.sels,d.primary,app.flavor);}
-function firstOpen(si){const ds=cur().stages[si].drills;return ds.find(d=>!store.data.stars[d.id])||ds[0];}
+function firstOpen(si){const ds=cur().stages[si].drills;return ds.find(d=>!prog().stars[d.id])||ds[0];}
 function nextDrill(){const d=app.d,ds=cur().stages[d.si].drills;
   if(d.di+1<ds.length)return load(ds[d.di+1]);
   if(d.si+1<cur().stages.length&&unlocked(d.si+1))return load(cur().stages[d.si+1].drills[0]);
@@ -1005,7 +1015,7 @@ function sprintPick(){const p=pool().filter(d=>d!==app.d);load(p[Math.floor(Math
 function sprintReset(){const s=app.sprint;clearInterval(s.timer);Object.assign(s,{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null});app.flash='';sprintPick();}
 function sprintStart(){const s=app.sprint;s.on=true;s.end=Date.now()+60000;
   s.timer=setInterval(()=>{s.left=Math.max(0,Math.ceil((s.end-Date.now())/1000));
-    if(s.left<=0){clearInterval(s.timer);s.on=false;s.over=true;if(s.score>store.data.sprint){store.data.sprint=s.score;store.save();}}
+    if(s.left<=0){clearInterval(s.timer);s.on=false;s.over=true;if(s.score>prog().sprint){prog().sprint=s.score;store.save();}}
     render();},250);}
 
 function complete(){const d=app.d;let st;
@@ -1016,7 +1026,7 @@ function complete(){const d=app.d;let st;
   if(app.mode==='sprint'){const s=app.sprint;const gain=(st===3?150:100)+10*s.streak;s.score+=gain;s.streak++;s.count++;
     app.flash='+'+gain+'  '+d.keys.map(show).join(' ');sprintPick();return;}
   app.solved=true;
-  if(st>(store.data.stars[d.id]||0)){store.data.stars[d.id]=st;store.save();}
+  if(st>(prog().stars[d.id]||0)){prog().stars[d.id]=st;store.save();}
 }
 app.tut={li:0,si:0,idx:0,S:null,miss:false,end:false};
 function tutLoad(li,si){const T=app.tut;T.li=li;T.si=si;T.idx=0;T.miss=false;T.end=false;const st=cur().tutorial[li].steps[si];
@@ -1027,9 +1037,9 @@ function tutKey(k){const T=app.tut,L=cur().tutorial[T.li],st=L.steps[T.si],keys=
   if(T.idx<keys.length){if(k===keys[T.idx]){feed(T.S,k);T.idx++;T.miss=false;}else T.miss=true;return;}
   if(k!=='Enter')return;
   if(T.si+1<L.steps.length)return tutLoad(T.li,T.si+1);
-  store.data.tut=store.data.tut||{};store.data.tut[T.li]=true;store.save();
+  prog().tut=prog().tut||{};prog().tut[T.li]=true;store.save();
   if(T.li+1<cur().tutorial.length)tutLoad(T.li+1,0);else T.end=true;}
-function tutNav(){const done=store.data.tut||{};
+function tutNav(){const done=prog().tut||{};
   return cur().tutorial.map((L,li)=>'<div class="stage'+(app.tut.li===li&&!app.tut.end?' on':'')+'"><button class="stage-h" data-l="'+li+'"><span>'+(li+1)+'. '+esc(L.name)+'</span><span class="ok">'+(done[li]?'✓':'')+'</span></button></div>').join('');}
 function renderTut(){const T=app.tut,hint='<div class="focus-hint">Click here to focus, then type.</div>';
   if(T.end){card.innerHTML='<div class="eyebrow"><span>Tutorial complete</span></div><h2 class="task">Select, then act. When one motion is not enough, hold the anchor with v.</h2><div class="next">Press <kbd>Enter</kbd> to start the Ladder.</div>'+hint;return;}
@@ -1037,7 +1047,7 @@ function renderTut(){const T=app.tut,hint='<div class="focus-hint">Click here to
   let h='<div class="eyebrow"><span>Lesson '+(T.li+1)+' of '+cur().tutorial.length+' · '+esc(L.name)+'</span><span>step '+(T.si+1)+' of '+L.steps.length+'</span></div>';
   h+='<div class="say">'+st.say+'</div>';
   const tdoc='<div class="next">'+docLink(TUTDOC[T.li])+'</div>';
-  if(S)h+='<section class="pane"><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div><div class="statusline"><span class="modetag">'+({normal:'NOR',insert:'INS',select:'SEL'}[S.mode])+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel</span></div></section>';
+  if(S)h+='<section class="pane"><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div><div class="statusline"><span class="modetag">'+modeTag(S)+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel</span></div></section>';
   if(keys.length)h+='<div class="prompt"><span class="lab">'+(done?'Pressed':'Press')+'</span>'+keys.map((k,i)=>'<kbd class="'+(i<T.idx?'hit':i===T.idx?'nextk':'')+'">'+esc(show(k))+'</kbd>').join('')+(T.miss?'<span class="misskey">Not that key.</span>':'')+'</div>';
   if(done){if(st.after)h+='<div class="say after">'+st.after+'</div>';h+='<div class="next"><kbd>Enter</kbd> continue · <kbd>Tab</kbd> restart lesson</div>';}
   card.innerHTML=h+tdoc+hint;}
@@ -1064,8 +1074,13 @@ function bufHTML(text,sels,primary,mode){const cls=new Array(text.length).fill('
   for(let i=0;i<text.length;i++){const c=text[i],k=cls[i].trim();
     if(c==='\n'){out+='<span class="'+k+'"> </span></div>';if(i<text.length-1)out+='<div class="ln">';}
     else out+=k?'<span class="'+k+'">'+esc(c)+'</span>':esc(c);}
+  const endBar=sels.findIndex(s=>(s.pt||mode==='insert')&&s.h>=text.length);
+  if(endBar>=0)out+='<div class="ln"><span class="'+(mode==='insert'?'ibar':endBar===primary?'hbar':'hbar2')+'"> </span></div>';
   return out;}
 function goalHTML(d){
+  if(app.flavor==='hel'){const P=(a,h,p)=>p||a===h?{a,h:a,pt:true}:{a,h};
+    if(d.goalSel)return bufHTML(d.goalText,d.goalSel.map(([a,h,p])=>P(a,h,p)),0,'normal');
+    if(d.goalHead!==undefined)return bufHTML(d.goalText,[{a:d.goalHead,h:d.goalHead,pt:true}],0,'normal');}
   if(d.goalIn)return bufHTML(d.goalText,[{a:d.goalIn[0],h:d.goalIn[1]}],-1,'normal');
   if(d.goalSel)return bufHTML(d.goalText,d.goalSel.map(([a,h])=>({a,h})),0,'normal');
   if(d.goalHead!==undefined)return bufHTML(d.goalText,[pt(d.goalHead)],0,'normal');
@@ -1074,29 +1089,32 @@ function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':'}[S.pro
   let p=S.pending;if(p===null)return S.count;if(p===' ')p='Space';p=p.replace('mr:','mr');return S.count+p;}
 
 function renderStages(){
-  $('stages').innerHTML=app.mode==='tutorial'?tutNav():cur().stages.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>store.data.stars[d.id]).length;
+  $('stages').innerHTML=app.mode==='tutorial'?tutNav():cur().stages.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>prog().stars[d.id]).length;
     const on=app.mode==='ladder'&&app.d.si===si;
-    const dots=st.drills.map(d=>{const n=store.data.stars[d.id]||0;return'<button class="dot s'+n+(app.mode==='ladder'&&app.d===d?' here':'')+'" data-d="'+si+','+d.di+'" title="'+esc(d.task)+'" aria-label="Drill '+(d.di+1)+', '+n+' stars"'+(open?'':' disabled')+'>'+(n?n:'')+'</button>';}).join('');
+    const dots=st.drills.map(d=>{const n=prog().stars[d.id]||0;return'<button class="dot s'+n+(app.mode==='ladder'&&app.d===d?' here':'')+'" data-d="'+si+','+d.di+'" title="'+esc(d.task)+'" aria-label="Drill '+(d.di+1)+', '+n+' stars"'+(open?'':' disabled')+'>'+(n?n:'')+'</button>';}).join('');
     return'<div class="stage'+(on?' on':'')+(open?'':' locked')+'"><button class="stage-h" data-s="'+si+'"'+(open?'':' disabled')+'><span>'+(si+1)+'. '+esc(st.name)+'</span><span>'+done+'/'+st.drills.length+'</span></button><div class="dots">'+dots+'</div>'+(open?'':'<div class="lockmsg">Clear 60% of the previous stage</div>')+'</div>';}).join('');
-  const total=cur().all.length*3,got=cur().all.reduce((a,d)=>a+(store.data.stars[d.id]||0),0),f=got/total;
-  $('rank').innerHTML='<b>'+(f<.25?'Hunting for keys':f<.5?'Selects before acting':f<.8?'Thinks in selections':'hx native')+'</b>';
+  const total=cur().all.length*3,got=cur().all.reduce((a,d)=>a+(prog().stars[d.id]||0),0),f=got/total;
+  $('rank').innerHTML='<b>'+(f<.25?'Hunting for keys':f<.5?'Selects before acting':f<.8?'Thinks in selections':COPY[app.flavor].native)+'</b>';
   $('starcount').textContent='★ '+got+'/'+total;
   $('unlock').textContent=store.data.all?'Re-lock stages':'Unlock all stages';
-  $('wipe').textContent=app.wipeArmed?'Click again to confirm':'Reset progress';
+  $('wipe').textContent=app.wipeArmed?'Click again to confirm':app.flavor==='hel'?'Reset Hel progress':'Reset progress';
 }
 function render(){
   const d=app.d,S=app.S,sp=app.sprint,sprint=app.mode==='sprint';
+  $('fHelix').setAttribute('aria-pressed',app.flavor!=='hel');$('fHel').setAttribute('aria-pressed',app.flavor==='hel');
+  $('sub').textContent=COPY[app.flavor].sub;$('credit').innerHTML=COPY[app.flavor].credit;
   $('mTut').setAttribute('aria-pressed',app.mode==='tutorial');$('mLadder').setAttribute('aria-pressed',app.mode==='ladder');$('mSprint').setAttribute('aria-pressed',sprint);
   renderStages();
   if(app.mode==='tutorial'){renderTut();return;}
-  if(sprint&&sp.over){card.innerHTML='<div class="eyebrow"><span>Sprint over</span><span>best '+Math.max(store.data.sprint,sp.score)+'</span></div><div class="big">'+sp.score+'</div><p class="task">'+sp.count+' drills in 60 seconds.</p><div class="next">Press <kbd>Enter</kbd> to go again.</div><div class="focus-hint">Click here to focus, then type.</div>';return;}
+  if(sprint&&sp.over){card.innerHTML='<div class="eyebrow"><span>Sprint over</span><span>best '+Math.max(prog().sprint,sp.score)+'</span></div><div class="big">'+sp.score+'</div><p class="task">'+sp.count+' drills in 60 seconds.</p><div class="next">Press <kbd>Enter</kbd> to go again.</div><div class="focus-hint">Click here to focus, then type.</div>';return;}
   const st=cur().stages[d.si];let h='';
-  if(sprint)h+='<div class="eyebrow"><span>'+(sp.on?'':'Starts on your first key · ')+esc(st.name)+'</span><span>'+sp.left+'s · score '+sp.score+' · streak '+sp.streak+' · best '+store.data.sprint+'</span></div>';
-  else h+='<div class="eyebrow"><span>Stage '+(d.si+1)+' · '+esc(st.name)+'</span><span>drill '+(d.di+1)+' of '+st.drills.length+(store.data.stars[d.id]?' · best '+starStr(store.data.stars[d.id]):'')+'</span></div>';
+  if(sprint)h+='<div class="eyebrow"><span>'+(sp.on?'':'Starts on your first key · ')+esc(st.name)+'</span><span>'+sp.left+'s · score '+sp.score+' · streak '+sp.streak+' · best '+prog().sprint+'</span></div>';
+  else h+='<div class="eyebrow"><span>Stage '+(d.si+1)+' · '+esc(st.name)+'</span><span>drill '+(d.di+1)+' of '+st.drills.length+(prog().stars[d.id]?' · best '+starStr(prog().stars[d.id]):'')+'</span></div>';
   h+='<h2 class="task">'+esc(d.task)+'</h2>';
   h+='<div class="chips">'+(d.evil?'<span class="chip vim"><span class="lab">in vim</span><kbd>'+esc(d.evil)+'</kbd></span>':'');
-  if(app.peeked||app.solved)h+='<span class="chip hx"><span class="lab">hx</span>'+kbds(d.keys)+'</span>';
-  else if(!sprint)h+='<button class="link" id="peek">Show hx keys (caps this drill at ★★)</button>';
+  if(d.helixKeys&&d.helixKeys.join(' ')!==d.keys.join(' '))h+='<span class="chip helix"><span class="lab">in Helix</span>'+d.helixKeys.map(k=>'<kbd>'+esc(k.startsWith('A-')?'Alt-'+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k)+'</kbd>').join(' ')+'</span>';
+  if(app.peeked||app.solved)h+='<span class="chip hx"><span class="lab">'+COPY[app.flavor].hx+'</span>'+kbds(d.keys)+'</span>';
+  else if(!sprint)h+='<button class="link" id="peek">Show '+COPY[app.flavor].hx+' keys (caps this drill at ★★)</button>';
   h+=docLink(DRILLDOC[d.id])+'</div>';
   if(app.peeked&&!app.solved&&d.mn)h+='<p class="mn"><b>Mnemonic</b> '+esc(d.mn)+'</p>';
   if(d.recall){
@@ -1105,7 +1123,7 @@ function render(){
   }else{
     const over=S.keys>d.par;
     h+='<div class="panes"><section class="pane"><h3>Buffer</h3><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div>'
-     +'<div class="statusline"><span class="modetag">'+({normal:'NOR',insert:'INS',select:'SEL'}[S.mode])+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel · <span class="'+(over?'over':'')+'">'+S.keys+' keys</span> · par '+d.par+'</span></div></section>'
+     +'<div class="statusline"><span class="modetag">'+modeTag(S)+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel · <span class="'+(over?'over':'')+'">'+S.keys+' keys</span> · par '+d.par+'</span></div></section>'
      +'<section class="pane"><h3>Target</h3><div class="buf goal">'+goalHTML(d)+'</div></section></div>';
     h+='<div class="tape">'+(app.tape.length?kbds(app.tape.slice(-28)):'<span class="none">Keys you press show up here.</span>')+'</div>';
   }
@@ -1131,7 +1149,7 @@ function token(e){
 }
 card.addEventListener('keydown',e=>{const k=token(e);if(!k)return;e.preventDefault();onKey(k);render();});
 card.addEventListener('click',e=>{if(e.target.id==='peek'){app.peeked=true;render();}card.focus({preventScroll:true});});
-$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=store.data.tut||{};let li=cur().tutorial.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
+$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=prog().tut||{};let li=cur().tutorial.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.l!==undefined){tutLoad(+b.dataset.l,0);render();card.focus({preventScroll:true});return;}
   if(app.mode==='sprint'){clearInterval(app.sprint.timer);app.mode='ladder';}
@@ -1139,11 +1157,20 @@ $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   render();card.focus({preventScroll:true});});
 $('mLadder').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='ladder';load(firstOpen(app.d.si));render();card.focus({preventScroll:true});});
 $('mSprint').addEventListener('click',()=>{app.mode='sprint';sprintReset();render();card.focus({preventScroll:true});});
+function setFlavor(f){if(f===app.flavor)return;clearInterval(app.sprint.timer);app.sprint.on=false;
+  const si=app.d?app.d.si:0;app.flavor=f;store.data.flavor=f;store.save();app.wipeArmed=false;
+  if(app.mode==='tutorial'){tutLoad(0,0);}else{app.mode='ladder';load(firstOpen(si<cur().stages.length?si:0));}
+  render();card.focus({preventScroll:true});}
+$('fHelix').addEventListener('click',()=>setFlavor('helix'));
+$('fHel').addEventListener('click',()=>setFlavor('hel'));
 $('unlock').addEventListener('click',()=>{store.data.all=!store.data.all;store.save();render();});
 $('wipe').addEventListener('click',()=>{if(!app.wipeArmed){app.wipeArmed=true;render();return;}
-  app.wipeArmed=false;store.data={stars:{},sprint:0,all:false};store.save();load(cur().all[0]);render();});
+  app.wipeArmed=false;if(app.flavor==='hel')store.data.hel={stars:{},sprint:0,tut:{}};else Object.assign(store.data,{stars:{},sprint:0,tut:{}});store.save();load(cur().all[0]);render();});
 
-(function start(){let si=0;for(let i=0;i<cur().stages.length;i++)if(unlocked(i)&&cur().stages[i].drills.some(d=>!store.data.stars[d.id])){si=i;break;}
+(function start(){let q=null;try{q=new URLSearchParams(location.search).get('keys');}catch(e){}
+  app.flavor=q==='hel'?'hel':q==='helix'?'helix':store.data.flavor==='hel'?'hel':'helix';
+  if(q==='hel'||q==='helix'){store.data.flavor=app.flavor;store.save();}
+  let si=0;for(let i=0;i<cur().stages.length;i++)if(unlocked(i)&&cur().stages[i].drills.some(d=>!prog().stars[d.id])){si=i;break;}
   load(firstOpen(si));render();card.focus({preventScroll:true});})();
 </script>
 </body>
