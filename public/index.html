@@ -537,7 +537,7 @@ const TUTORIAL=[
   after:`<p>Only the selected word went. A verb acts on whatever is selected when you press it. That is the whole grammar: <b>select, then act</b>.</p><p>If you know some vim: this is <kbd>dw</kbd> said backwards, and that reversal holds everywhere.</p>`},
 ]},
 {name:"v holds the anchor",steps:[
- {hel:{after:`<p>The status line says EXT: Hel calls this extending. Nothing else changed.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"v",
+ {hel:{after:`<p>The status line here says EXT, for extending. Hel's own mode line keeps saying NORMAL and shows extending by changing the cursor's colour. Nothing else changed.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"v",
   say:`<p>A selection has two ends: the anchor, where it started, and the cursor. To cover more than one motion's worth, the anchor has to stay put.</p><p><kbd>v</kbd> switches to select mode, where motions <b>extend</b> instead of replace. It is the keyboard version of holding Shift.</p>`,
   after:`<p>The status line says SEL. Nothing else changed.</p>`},
  {hel:{after:`<p>Both words are covered, because the anchor stayed put just before the r.</p>`},keys:"w w",say:`<p>Same two motions as before.</p>`,after:`<p>Both words are covered, because the anchor stayed on the r.</p>`},
@@ -683,7 +683,7 @@ const HWS=c=>c===' '||c==='\t'||c==='\f';
 const HNL=c=>c==='\n'||c==='\r';
 const HW=c=>c!==undefined&&/[\p{L}\p{N}']/u.test(c);            // [[:word:]] in text-mode: letters, digits, apostrophe
 const HP=c=>c!==undefined&&!HW(c)&&!HWS(c)&&!HNL(c);
-function hBol(t,p){return t.lastIndexOf('\n',p-1)+1;}
+function hBol(t,p){return p<=0?0:t.lastIndexOf('\n',p-1)+1;}
 function hEol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i;}
 function hNextBol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i+1;}
 function helSelOf(c){if(c.m===null)return{a:c.p,h:c.p,pt:true};if(c.p>c.m)return{a:c.m,h:c.p-1};if(c.p<c.m)return{a:c.m-1,h:c.p};return{a:c.p,h:c.p,pt:true,act:true};}
@@ -778,7 +778,7 @@ function feedHel(S,k){S.keys++;
   if(S.pending!==null){S.pre=hSnapOf(S);S.prePushed=false;helPending(S,k);hCommit(S);helSync(S);return;}
   if(/^[1-9]$/.test(k)||(k==='0'&&S.count)){S.count+=k;return;}
   const had=!!S.count,n=had?Math.min(parseInt(S.count,10),99):1;S.count='';
-  const vert=k==='j'||k==='k';if(!vert)S.lastVert=false;
+  const vert=k==='j'||k==='k';if(!vert){S.lastVert=false;for(const c of S.hc)c.gl=false;}
   S.pre=hSnapOf(S);S.prePushed=false;
   const t=S.text,N=t.length,ext=S.ext,each=f=>{for(const c of S.hc)f(c);};
   switch(k){
@@ -805,7 +805,7 @@ function feedHel(S,k){S.keys++;
     case'd':case'D':{const strs=[];const prim0=S.hc[S.hp];S.hc.forEach(c=>{if(hReg(c)){const b=hBeg(c),e=hEnd(c);strs.push(S.text.slice(b,e));hEdit(S,b,e,'');c.p=b;c.m=c===prim0?null:b;}
         else if(k==='d'){const b=Math.max(0,c.p-n);hEdit(S,b,c.p,'');}else hEdit(S,c.p,Math.min(S.text.length,c.p+n),'');});
       if(k==='d')hKill(S,strs);S.ext=false;helMerge(S);break;}
-    case'y':if(hReg(S.hc[S.hp])){hKill(S,S.hc.filter(hReg).map(c=>S.text.slice(hBeg(c),hEnd(c))));S.ext=false;}break;
+    case'y':if(hReg(S.hc[S.hp])&&S.hc[S.hp].m!==S.hc[S.hp].p){hKill(S,S.hc.filter(c=>hReg(c)&&c.m!==c.p).map(c=>S.text.slice(hBeg(c),hEnd(c))));S.ext=false;}break;
     case'p':case'P':{if(!S.kill.length)break;const dir=k==='p'?1:-1;S.hc.forEach((c,i)=>{const rd=hReg(c)?hDir(c):1;let lw=false;
         if(hReg(c)){hEnsure(c,dir);lw=hLinewise(S.text,c,dir);}const str=hTransform(hYank(S,i),lw),at=c.p;hEdit(S,at,at,str);hSet(c,at,at+str.length,rd);});S.ext=false;break;}
     case'c':{const was=S.hc.some(hReg);S.hc.forEach(c=>{const t2=S.text;
@@ -901,7 +901,7 @@ function hCopyDown(S,dir,n){const t=S.text,col=q=>q-hBol(t,q);const add=[];let n
     if(c===S.hc[S.hp]&&add.length)newPrim=add[add.length-1];}
   S.hc.push(...add);if(newPrim)S.hp=S.hc.indexOf(newPrim);helMerge(S);}
 function hSplitLines(S){const out=[];let prim=0;S.ext=false;
-  S.hc.forEach((c,i)=>{if(!hReg(c)){out.push(c);return;}const t=S.text,b=hBeg(c),e=hEnd(c);let s=b;
+  S.hc.forEach((c,i)=>{if(!hReg(c)||c.m===c.p){out.push(c);return;}const t=S.text,b=hBeg(c),e=hEnd(c);let s=b;
     while(s<e){const le=Math.min(hEol(t,s),e);if(le>s||s===b)out.push({p:le,m:s});s=le+1;}});
   S.hc=out;S.hp=out.length-1;}
 function hTrim(S){for(const c of S.hc){if(!hReg(c))continue;const t=S.text,ws=ch=>ch===' '||ch==='\t'||HNL(ch);let b=hBeg(c),e=hEnd(c);
@@ -1074,6 +1074,7 @@ function bufHTML(text,sels,primary,mode){const cls=new Array(text.length).fill('
   for(let i=0;i<text.length;i++){const c=text[i],k=cls[i].trim();
     if(c==='\n'){out+='<span class="'+k+'"> </span></div>';if(i<text.length-1)out+='<div class="ln">';}
     else out+=k?'<span class="'+k+'">'+esc(c)+'</span>':esc(c);}
+  if(!text.endsWith('\n'))out+='</div>';
   const endBar=sels.findIndex(s=>(s.pt||mode==='insert')&&s.h>=text.length);
   if(endBar>=0)out+='<div class="ln"><span class="'+(mode==='insert'?'ibar':endBar===primary?'hbar':'hbar2')+'"> </span></div>';
   return out;}
@@ -1085,7 +1086,7 @@ function goalHTML(d){
   if(d.goalSel)return bufHTML(d.goalText,d.goalSel.map(([a,h])=>({a,h})),0,'normal');
   if(d.goalHead!==undefined)return bufHTML(d.goalText,[pt(d.goalHead)],0,'normal');
   return bufHTML(d.goalText,[],0,'normal');}
-function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':'}[S.prompt.kind])+S.prompt.buf+'▏';
+function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':','?':'search back:',S:'split:',K:'keep:','A-K':'remove:'}[S.prompt.kind]||'')+S.prompt.buf+'▏';
   let p=S.pending;if(p===null)return S.count;if(p===' ')p='Space';p=p.replace('mr:','mr');return S.count+p;}
 
 function renderStages(){
@@ -1159,13 +1160,13 @@ $('mLadder').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.m
 $('mSprint').addEventListener('click',()=>{app.mode='sprint';sprintReset();render();card.focus({preventScroll:true});});
 function setFlavor(f){if(f===app.flavor)return;clearInterval(app.sprint.timer);app.sprint.on=false;
   const si=app.d?app.d.si:0;app.flavor=f;store.data.flavor=f;store.save();app.wipeArmed=false;
-  if(app.mode==='tutorial'){tutLoad(0,0);}else{app.mode='ladder';load(firstOpen(si<cur().stages.length?si:0));}
+  if(app.mode==='tutorial'){tutLoad(Math.min(app.tut.li,cur().tutorial.length-1),0);}else{app.mode='ladder';let s2=Math.min(si,cur().stages.length-1);while(s2>0&&!unlocked(s2))s2--;load(firstOpen(s2));}
   render();card.focus({preventScroll:true});}
 $('fHelix').addEventListener('click',()=>setFlavor('helix'));
 $('fHel').addEventListener('click',()=>setFlavor('hel'));
 $('unlock').addEventListener('click',()=>{store.data.all=!store.data.all;store.save();render();});
 $('wipe').addEventListener('click',()=>{if(!app.wipeArmed){app.wipeArmed=true;render();return;}
-  app.wipeArmed=false;if(app.flavor==='hel')store.data.hel={stars:{},sprint:0,tut:{}};else Object.assign(store.data,{stars:{},sprint:0,tut:{}});store.save();load(cur().all[0]);render();});
+  app.wipeArmed=false;if(app.flavor==='hel')store.data.hel={stars:{},sprint:0,tut:{}};else Object.assign(store.data,{stars:{},sprint:0,tut:{}});store.data.all=false;store.save();load(cur().all[0]);render();});
 
 (function start(){let q=null;try{q=new URLSearchParams(location.search).get('keys');}catch(e){}
   app.flavor=q==='hel'?'hel':q==='helix'?'helix':store.data.flavor==='hel'?'hel':'helix';

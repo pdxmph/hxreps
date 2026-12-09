@@ -77,6 +77,27 @@ const keys = async (p, ks) => { await p.focus('#card'); for (const k of ks) awai
   check(/No selection, a point/.test(await p.textContent('#stages')), 'Hel: Hel tutorial lessons');
   await p.close(); }
 
+{ const ids = await (async () => { const p = await open(); const r = await p.evaluate(() => FLAV.helix.stages.slice(0, 3).flatMap(s => s.drills.map(d => d.id))); await p.close(); return r; })();
+  const stars = Object.fromEntries(ids.map(id => [id, 3]));
+  const p = await open('', { stars, sprint: 0, all: true });
+  await p.click('.stage-h[data-s="3"]'); await p.click('#unlock');
+  check(/Stage 4/.test(await p.textContent('.eyebrow')), 'setup: Helix on stage 4');
+  await p.click('#fHel');
+  check(!/Stage 4/.test(await p.textContent('.eyebrow')), 'switching to Hel never lands in a locked stage');
+  await p.click('#fHelix'); await p.click('#unlock');
+  await p.click('#wipe'); await p.click('#wipe');
+  check((await store(p)).all === false, 'Helix reset re-locks stages, as before');
+  await p.close(); }
+
+{ const p = await open('?keys=hel');
+  await keys(p, ['%', 'd']);
+  check((await p.$$('.buf .statusline')).length === 0 && p.errs.length === 0, 'Hel: deleting the whole buffer keeps the layout');
+  await keys(p, ['Tab', '?']);
+  check(!/undefined/.test(await p.textContent('.pend')), 'Hel: ? prompt is labelled');
+  await keys(p, ['Escape', 'v', 'Alt+s', 'l']);
+  check(p.errs.length === 0, 'Hel: v then Alt-s throws nothing ' + p.errs);
+  await p.close(); }
+
 await b.close();
 console.log(fails ? `${fails} failing` : 'hel ui: all pass');
 process.exit(fails ? 1 : 0);

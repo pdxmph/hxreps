@@ -214,4 +214,11 @@
 {"id":"try [Space","start":"text\n## ⟦S⟧etup","keys":"[ Space"},
 {"id":"try _","start":"name: ⟦  web  ⟧","keys":"_"},
 {"id":"try semi","start":"Remember to ⟦call back⟧","keys":";"},
-{"id":"try gld","start":"Call the vendor⟦ ⟧(maybe next week?)","keys":"g l d"}]
+{"id":"try gld","start":"Call the vendor⟦ ⟧(maybe next week?)","keys":"g l d"},
+{"id":"O O","start":"Fix the ⟦v⟧ery long","keys":"O Esc O"},
+{"id":"O x","start":"Fix the ⟦v⟧ery long","keys":"O Esc x"},
+{"id":"O gh","start":"Fix the ⟦v⟧ery long","keys":"O Esc j g h"},
+{"id":"blank mp","start":"⟦-⟧ name: web\n  port: 80\n\nother: x","keys":"[ Space j m p"},
+{"id":"v A-s","start":"ab⟦⟧cd","keys":"v A-s"},
+{"id":"gl b j","start":"ab ⟦c⟧d\nefghijkl\nm","keys":"g l b j"},
+{"id":"gl j j","start":"ab⟦c⟧d\nefghij\nkl\nmnopq","keys":"g l j j"}]

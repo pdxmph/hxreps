@@ -45,4 +45,7 @@ t('hel isSolved: gsel region matches a region either way round', () => {
   assert.ok(!solvedCheck('a⟦bc⟧', 'gsel', { text: 'abc\n', cursors: [{ point: 3, mark: null }] })); });
 t('hel isSolved: gsel point does not match a one-char region', () =>
   assert.ok(!solvedCheck('a⟦b⟧c', 'gsel', { text: 'abc\n', cursors: [{ point: 2, mark: 1 }] })));
+t('hBol at the start of a buffer that opens with a blank line', () => { assert.equal(E.hBol('\nab\n', 0), 0); assert.equal(E.hBol('\nab\n', 1), 1); });
+t('hel: v then A-s keeps the cursor', () => { const S = E.newState('abcd\n', [[2, 2, true]], 0, 'hel'); E.feed(S, 'v'); E.feed(S, 'A-s'); assert.equal(S.hc.length, 1); E.feed(S, 'l'); });
+t('hel: y with an empty region copies nothing', () => { const S = E.newState('abcd\n', [[2, 2, true]], 0, 'hel'); E.feed(S, 'v'); E.feed(S, 'y'); assert.equal(S.kill.length, 0); });
 console.log(process.exitCode ? 'failures' : `ok: ${n} checks`);
