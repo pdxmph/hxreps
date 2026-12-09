@@ -168,13 +168,13 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
 <script>
 /*ENGINE-START*/
 const ML='⟦', MR='⟧';
-function parse(src){let text='',sels=[],open=-1;for(const ch of src){if(ch===ML)open=text.length;else if(ch===MR)sels.push([open,text.length-1]);else text+=ch;}if(!text.endsWith('\n'))text+='\n';return{text,sels};}
+function parse(src){let text='',sels=[],open=-1;for(const ch of src){if(ch===ML)open=text.length;else if(ch===MR)sels.push(open===text.length?[open,open,true]:[open,text.length-1]);else text+=ch;}if(!text.endsWith('\n'))text+='\n';return{text,sels};}
 const rng=s=>[Math.min(s.a,s.h),Math.max(s.a,s.h)];
 const pt=p=>({a:p,h:p});
 function lineStart(t,i){return i<=0?0:t.lastIndexOf('\n',i-1)+1;}
 function lineEnd(t,i){return t.indexOf('\n',i);}
 function cat(c,big){if(c===undefined||c==='\n')return'n';if(c===' '||c==='\t')return's';if(big)return'w';return /\w/.test(c)?'w':'p';}
-function newState(text,sels,primary){return{text,sels:sels.map(([a,h])=>({a,h})),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};}
+function newState(text,sels,primary,flavor){const hel=flavor==='hel';return{flavor:hel?'hel':'helix',text,sels:sels.map(([a,h,p])=>hel&&(p||a===h)?{a,h:a,pt:true}:{a,h}),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};}
 function norm(S){
   if(!S.text.endsWith('\n'))S.text+='\n';
   const n=S.text.length,cl=x=>Math.max(0,Math.min(n-1,x));
@@ -488,14 +488,24 @@ const STAGES=[
  {id:"r-pal",task:"Open the command palette.",sol:"Space ?",why:"It lists every command with its key, searchable by name.",mn:"Space, then a question mark: what can I do?"},
 ]},
 ];
-for(const[si,st]of STAGES.entries())for(const[di,d]of st.drills.entries()){
-  d.si=si;d.di=di;d.mn=d.mn||'';d.keys=d.sol.split(' ');d.par=d.keys.length;d.recall=!!st.recall;
+function prepDrill(d,si,di,recall){
+  d.si=si;d.di=di;d.mn=d.mn||'';d.keys=d.sol.split(' ');d.par=d.keys.length;d.recall=!!recall;
   if(!d.recall){const s=parse(d.start);d.text=s.text;d.sels=s.sels;
     if(d.goal!==undefined)d.goalText=parse(d.goal).text;
     if(d.gsel){const g=parse(d.gsel);d.goalText=g.text;d.goalSel=g.sels;}
     if(d.ghead){const g=parse(d.ghead);d.goalText=g.text;d.goalHead=g.sels[0][1];}
     if(d.gin){const g=parse(d.gin);d.goalText=g.text;d.goalIn=g.sels[0];}}
-}
+  return d;}
+// One drill list, two flavours: hel:false drops from Hel, only:'hel' drops from Helix, hel:{...} overrides fields in Hel.
+function buildFlav(stages,tutorial,flavor){const hel=flavor==='hel';
+  const keep=o=>hel?o.hel!==false:o.only!=='hel';
+  const merge=o=>{const m=hel&&o.hel?{...o,...o.hel}:{...o};delete m.hel;delete m.only;return m;};
+  const out=[];
+  for(const st0 of stages.filter(keep)){const st=merge(st0);const si=out.length;
+    const drills=st0.drills.filter(keep).map((d0,di)=>{const d=prepDrill(merge(d0),si,di,st.recall);if(hel&&d0.only!=='hel')d.helixKeys=d0.sol.split(' ');return d;});
+    if(drills.length)out.push({...st,drills});}
+  const tut=tutorial.filter(keep).map(L0=>{const L=merge(L0);L.steps=L0.steps.filter(keep).map(merge);return L;}).filter(L=>L.steps.length);
+  return{stages:out,all:out.flatMap(st=>st.drills),tutorial:tut};}
 const TUTORIAL=[
 {name:"Select, then act",steps:[
  {start:"Fix the ⟦v⟧ery very long sentence",keys:"w",
@@ -610,9 +620,10 @@ const TUTORIAL=[
 <tr><td><kbd>Ctrl-a</kbd> <kbd>Ctrl-x</kbd></td><td>add one, cross one off</td></tr></table></div>`},
 ]},
 ];
+const FLAV={helix:buildFlav(STAGES,TUTORIAL,'helix'),hel:buildFlav(STAGES,TUTORIAL,'hel')};
 /*ENGINE-END*/
 
-const ALL=STAGES.flatMap(s=>s.drills);
+const cur=()=>FLAV[app.flavor];
 const KEY='helix-reps-v2';
 const store={data:{stars:{},sprint:0,all:false},
   load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(this.data,r);}catch(e){}},
@@ -637,19 +648,19 @@ const DRILLDOC={wd:'mov',d:'chg',ec:'chg',vwwd:'selmode',semi:'sel',A:'chg',I:'c
  'r-redo':'chg','r-w':'cmds','r-file':'space','r-buf':'space','r-grep':'space','r-clipy':'space','r-clipp':'space','r-reflow':'cmds','r-gw':'goto','r-gdot':'goto','r-para':'unimp','r-rec':'chg','r-play':'chg','r-altd':'chg','r-pal':'space'};
 const TUTDOC=['mov','selmode','sel','chg','textobj','keymap','sel','keymap'];
 const docLink=k=>{const d=DOCS[k]||DOCS.keymap;return'<a class="link doc" href="'+DOC+d[1]+'" target="_blank" rel="noopener">Helix docs: '+esc(d[0])+' ↗</a>';};
-const app={mode:'ladder',d:null,S:null,solved:false,peeked:false,tape:[],typed:[],misses:0,lastStars:0,flash:'',wipeArmed:false,
+const app={flavor:'helix',mode:'ladder',d:null,S:null,solved:false,peeked:false,tape:[],typed:[],misses:0,lastStars:0,flash:'',wipeArmed:false,
   sprint:{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null,end:0}};
 
-function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=STAGES[i-1].drills;return p.filter(d=>store.data.stars[d.id]).length>=Math.ceil(p.length*.6);}
+function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=cur().stages[i-1].drills;return p.filter(d=>store.data.stars[d.id]).length>=Math.ceil(p.length*.6);}
 function load(d){app.d=d;app.solved=false;app.peeked=false;app.tape=[];app.typed=[];app.misses=0;
-  app.S=d.recall?null:newState(d.text,d.sels,d.primary);}
-function firstOpen(si){const ds=STAGES[si].drills;return ds.find(d=>!store.data.stars[d.id])||ds[0];}
-function nextDrill(){const d=app.d,ds=STAGES[d.si].drills;
+  app.S=d.recall?null:newState(d.text,d.sels,d.primary,app.flavor);}
+function firstOpen(si){const ds=cur().stages[si].drills;return ds.find(d=>!store.data.stars[d.id])||ds[0];}
+function nextDrill(){const d=app.d,ds=cur().stages[d.si].drills;
   if(d.di+1<ds.length)return load(ds[d.di+1]);
-  if(d.si+1<STAGES.length&&unlocked(d.si+1))return load(STAGES[d.si+1].drills[0]);
+  if(d.si+1<cur().stages.length&&unlocked(d.si+1))return load(cur().stages[d.si+1].drills[0]);
   load(firstOpen(d.si));}
-function pool(){return ALL.filter(d=>unlocked(d.si));}
-function sprintPick(){const p=pool().filter(d=>d!==app.d);load(p[Math.floor(Math.random()*p.length)]||ALL[0]);}
+function pool(){return cur().all.filter(d=>unlocked(d.si));}
+function sprintPick(){const p=pool().filter(d=>d!==app.d);load(p[Math.floor(Math.random()*p.length)]||cur().all[0]);}
 function sprintReset(){const s=app.sprint;clearInterval(s.timer);Object.assign(s,{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null});app.flash='';sprintPick();}
 function sprintStart(){const s=app.sprint;s.on=true;s.end=Date.now()+60000;
   s.timer=setInterval(()=>{s.left=Math.max(0,Math.ceil((s.end-Date.now())/1000));
@@ -667,22 +678,22 @@ function complete(){const d=app.d;let st;
   if(st>(store.data.stars[d.id]||0)){store.data.stars[d.id]=st;store.save();}
 }
 app.tut={li:0,si:0,idx:0,S:null,miss:false,end:false};
-function tutLoad(li,si){const T=app.tut;T.li=li;T.si=si;T.idx=0;T.miss=false;T.end=false;const st=TUTORIAL[li].steps[si];
-  if(st.start){const p=parse(st.start);T.S=newState(p.text,p.sels);}else if(si===0)T.S=null;}
-function tutKey(k){const T=app.tut,L=TUTORIAL[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[];
+function tutLoad(li,si){const T=app.tut;T.li=li;T.si=si;T.idx=0;T.miss=false;T.end=false;const st=cur().tutorial[li].steps[si];
+  if(st.start){const p=parse(st.start);T.S=newState(p.text,p.sels,0,app.flavor);}else if(si===0)T.S=null;}
+function tutKey(k){const T=app.tut,L=cur().tutorial[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[];
   if(T.end){if(k==='Enter'){app.mode='ladder';load(firstOpen(0));}return;}
   if(k==='Tab'){tutLoad(T.li,0);return;}
   if(T.idx<keys.length){if(k===keys[T.idx]){feed(T.S,k);T.idx++;T.miss=false;}else T.miss=true;return;}
   if(k!=='Enter')return;
   if(T.si+1<L.steps.length)return tutLoad(T.li,T.si+1);
   store.data.tut=store.data.tut||{};store.data.tut[T.li]=true;store.save();
-  if(T.li+1<TUTORIAL.length)tutLoad(T.li+1,0);else T.end=true;}
+  if(T.li+1<cur().tutorial.length)tutLoad(T.li+1,0);else T.end=true;}
 function tutNav(){const done=store.data.tut||{};
-  return TUTORIAL.map((L,li)=>'<div class="stage'+(app.tut.li===li&&!app.tut.end?' on':'')+'"><button class="stage-h" data-l="'+li+'"><span>'+(li+1)+'. '+esc(L.name)+'</span><span class="ok">'+(done[li]?'✓':'')+'</span></button></div>').join('');}
+  return cur().tutorial.map((L,li)=>'<div class="stage'+(app.tut.li===li&&!app.tut.end?' on':'')+'"><button class="stage-h" data-l="'+li+'"><span>'+(li+1)+'. '+esc(L.name)+'</span><span class="ok">'+(done[li]?'✓':'')+'</span></button></div>').join('');}
 function renderTut(){const T=app.tut,hint='<div class="focus-hint">Click here to focus, then type.</div>';
   if(T.end){card.innerHTML='<div class="eyebrow"><span>Tutorial complete</span></div><h2 class="task">Select, then act. When one motion is not enough, hold the anchor with v.</h2><div class="next">Press <kbd>Enter</kbd> to start the Ladder.</div>'+hint;return;}
-  const L=TUTORIAL[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[],done=T.idx>=keys.length,S=T.S;
-  let h='<div class="eyebrow"><span>Lesson '+(T.li+1)+' of '+TUTORIAL.length+' · '+esc(L.name)+'</span><span>step '+(T.si+1)+' of '+L.steps.length+'</span></div>';
+  const L=cur().tutorial[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[],done=T.idx>=keys.length,S=T.S;
+  let h='<div class="eyebrow"><span>Lesson '+(T.li+1)+' of '+cur().tutorial.length+' · '+esc(L.name)+'</span><span>step '+(T.si+1)+' of '+L.steps.length+'</span></div>';
   h+='<div class="say">'+st.say+'</div>';
   const tdoc='<div class="next">'+docLink(TUTDOC[T.li])+'</div>';
   if(S)h+='<section class="pane"><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div><div class="statusline"><span class="modetag">'+({normal:'NOR',insert:'INS',select:'SEL'}[S.mode])+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel</span></div></section>';
@@ -722,11 +733,11 @@ function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':'}[S.pro
   let p=S.pending;if(p===null)return S.count;if(p===' ')p='Space';p=p.replace('mr:','mr');return S.count+p;}
 
 function renderStages(){
-  $('stages').innerHTML=app.mode==='tutorial'?tutNav():STAGES.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>store.data.stars[d.id]).length;
+  $('stages').innerHTML=app.mode==='tutorial'?tutNav():cur().stages.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>store.data.stars[d.id]).length;
     const on=app.mode==='ladder'&&app.d.si===si;
     const dots=st.drills.map(d=>{const n=store.data.stars[d.id]||0;return'<button class="dot s'+n+(app.mode==='ladder'&&app.d===d?' here':'')+'" data-d="'+si+','+d.di+'" title="'+esc(d.task)+'" aria-label="Drill '+(d.di+1)+', '+n+' stars"'+(open?'':' disabled')+'>'+(n?n:'')+'</button>';}).join('');
     return'<div class="stage'+(on?' on':'')+(open?'':' locked')+'"><button class="stage-h" data-s="'+si+'"'+(open?'':' disabled')+'><span>'+(si+1)+'. '+esc(st.name)+'</span><span>'+done+'/'+st.drills.length+'</span></button><div class="dots">'+dots+'</div>'+(open?'':'<div class="lockmsg">Clear 60% of the previous stage</div>')+'</div>';}).join('');
-  const total=ALL.length*3,got=ALL.reduce((a,d)=>a+(store.data.stars[d.id]||0),0),f=got/total;
+  const total=cur().all.length*3,got=cur().all.reduce((a,d)=>a+(store.data.stars[d.id]||0),0),f=got/total;
   $('rank').innerHTML='<b>'+(f<.25?'Hunting for keys':f<.5?'Selects before acting':f<.8?'Thinks in selections':'hx native')+'</b>';
   $('starcount').textContent='★ '+got+'/'+total;
   $('unlock').textContent=store.data.all?'Re-lock stages':'Unlock all stages';
@@ -738,7 +749,7 @@ function render(){
   renderStages();
   if(app.mode==='tutorial'){renderTut();return;}
   if(sprint&&sp.over){card.innerHTML='<div class="eyebrow"><span>Sprint over</span><span>best '+Math.max(store.data.sprint,sp.score)+'</span></div><div class="big">'+sp.score+'</div><p class="task">'+sp.count+' drills in 60 seconds.</p><div class="next">Press <kbd>Enter</kbd> to go again.</div><div class="focus-hint">Click here to focus, then type.</div>';return;}
-  const st=STAGES[d.si];let h='';
+  const st=cur().stages[d.si];let h='';
   if(sprint)h+='<div class="eyebrow"><span>'+(sp.on?'':'Starts on your first key · ')+esc(st.name)+'</span><span>'+sp.left+'s · score '+sp.score+' · streak '+sp.streak+' · best '+store.data.sprint+'</span></div>';
   else h+='<div class="eyebrow"><span>Stage '+(d.si+1)+' · '+esc(st.name)+'</span><span>drill '+(d.di+1)+' of '+st.drills.length+(store.data.stars[d.id]?' · best '+starStr(store.data.stars[d.id]):'')+'</span></div>';
   h+='<h2 class="task">'+esc(d.task)+'</h2>';
@@ -779,19 +790,19 @@ function token(e){
 }
 card.addEventListener('keydown',e=>{const k=token(e);if(!k)return;e.preventDefault();onKey(k);render();});
 card.addEventListener('click',e=>{if(e.target.id==='peek'){app.peeked=true;render();}card.focus({preventScroll:true});});
-$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=store.data.tut||{};let li=TUTORIAL.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
+$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=store.data.tut||{};let li=cur().tutorial.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.l!==undefined){tutLoad(+b.dataset.l,0);render();card.focus({preventScroll:true});return;}
   if(app.mode==='sprint'){clearInterval(app.sprint.timer);app.mode='ladder';}
-  if(b.dataset.d){const[si,di]=b.dataset.d.split(',').map(Number);load(STAGES[si].drills[di]);}else load(firstOpen(+b.dataset.s));
+  if(b.dataset.d){const[si,di]=b.dataset.d.split(',').map(Number);load(cur().stages[si].drills[di]);}else load(firstOpen(+b.dataset.s));
   render();card.focus({preventScroll:true});});
 $('mLadder').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='ladder';load(firstOpen(app.d.si));render();card.focus({preventScroll:true});});
 $('mSprint').addEventListener('click',()=>{app.mode='sprint';sprintReset();render();card.focus({preventScroll:true});});
 $('unlock').addEventListener('click',()=>{store.data.all=!store.data.all;store.save();render();});
 $('wipe').addEventListener('click',()=>{if(!app.wipeArmed){app.wipeArmed=true;render();return;}
-  app.wipeArmed=false;store.data={stars:{},sprint:0,all:false};store.save();load(ALL[0]);render();});
+  app.wipeArmed=false;store.data={stars:{},sprint:0,all:false};store.save();load(cur().all[0]);render();});
 
-(function start(){let si=0;for(let i=0;i<STAGES.length;i++)if(unlocked(i)&&STAGES[i].drills.some(d=>!store.data.stars[d.id])){si=i;break;}
+(function start(){let si=0;for(let i=0;i<cur().stages.length;i++)if(unlocked(i)&&cur().stages[i].drills.some(d=>!store.data.stars[d.id])){si=i;break;}
   load(firstOpen(si));render();card.focus({preventScroll:true});})();
 </script>
 </body>
