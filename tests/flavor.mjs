@@ -26,4 +26,8 @@ t('tutorial steps follow the same rules', () => { const F = E.buildFlav([], [{ n
   assert.equal(F.tutorial[0].name, 'LH'); assert.deepEqual(F.tutorial[0].steps.map(s => s.keys), ['d', 'D', 'e']);
   const H = E.buildFlav([], [{ name: 'L', hel: { name: 'LH' }, steps: [{ keys: 'd' }, { keys: 'x', hel: false }, { keys: 'D', only: 'hel' }] }], 'helix');
   assert.equal(H.tutorial[0].name, 'L'); assert.deepEqual(H.tutorial[0].steps.map(s => s.keys), ['d', 'x']); });
+t('helCursor: point', () => assert.deepEqual(E.helCursor({ a: 3, h: 3, pt: true }), { point: 3, mark: null }));
+t('helCursor: forward region', () => assert.deepEqual(E.helCursor({ a: 2, h: 5 }), { point: 6, mark: 2 }));
+t('helCursor: backward region', () => assert.deepEqual(E.helCursor({ a: 5, h: 2 }), { point: 2, mark: 6 }));
+t('helCursor: one-char region', () => assert.deepEqual(E.helCursor({ a: 4, h: 4 }), { point: 5, mark: 4 }));
 console.log(process.exitCode ? 'failures' : `ok: ${n} checks`);

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const HTML = fileURLToPath(new URL('../../public/index.html', import.meta.url));
 const NAMES = ['parse', 'newState', 'feed', 'isSolved', 'rng', 'pt', 'STAGES', 'TUTORIAL',
-  'buildFlav', 'FLAV', 'feedHel', 'helView', 'helPoint'];
+  'buildFlav', 'FLAV', 'feedHel', 'helView', 'helPoint', 'helCursor'];
 export function loadEngine() {
   const html = readFileSync(HTML, 'utf8');
   const src = html.split('/*ENGINE-START*/')[1].split('/*ENGINE-END*/')[0];

@@ -1,0 +1,9 @@
+[
+ {"id": "w", "start": "Fix the ⟦v⟧ery very long sentence", "keys": "w"},
+ {"id": "w d", "start": "Fix the ⟦v⟧ery very long sentence", "keys": "w d"},
+ {"id": "d bare", "start": "Markk⟦⟧down is plain text", "keys": "d"},
+ {"id": "D bare", "start": "Markk⟦⟧down is plain text", "keys": "D"},
+ {"id": "v w w d", "start": "This is ⟦r⟧eally quite simple", "keys": "v w w d"},
+ {"id": "e c", "start": "Ship the ⟦d⟧raft on Friday", "keys": "e c f i n a l Esc"},
+ {"id": "x d", "start": "⟦a⟧\nb\nc", "keys": "x d"}
+]
