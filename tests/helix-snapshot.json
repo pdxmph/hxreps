@@ -1,0 +1,935 @@
+{
+ "drill:wd": {
+  "text": "Fix the very long sentence\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 8
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:d": {
+  "text": "Markdown is plain text\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 4
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:ec": {
+  "text": "Ship the final on Friday\n",
+  "sels": [
+   {
+    "a": 14,
+    "h": 14
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:vwwd": {
+  "text": "This is simple\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 8
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:semi": {
+  "text": "Remember to call back\n",
+  "sels": [
+   {
+    "a": 20,
+    "h": 20
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:A": {
+  "text": "The meeting moved to Thursday.\n",
+  "sels": [
+   {
+    "a": 29,
+    "h": 29
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:I": {
+  "text": "# Install notes\n",
+  "sels": [
+   {
+    "a": 2,
+    "h": 2
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:i": {
+  "text": "a very good idea\n",
+  "sels": [
+   {
+    "a": 7,
+    "h": 7
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:o": {
+  "text": "- milk\n- tea\n- eggs\n",
+  "sels": [
+   {
+    "a": 12,
+    "h": 12
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:uU": {
+  "text": "## RELEASE NOTES\n",
+  "sels": [
+   {
+    "a": 3,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "select"
+ },
+ "drill:xd": {
+  "text": "- apples\n- pears\n",
+  "sels": [
+   {
+    "a": 9,
+    "h": 9
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:xxxd": {
+  "text": "keep\nkeep too\n",
+  "sels": [
+   {
+    "a": 5,
+    "h": 5
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:xyp": {
+  "text": "- [ ] weekly review\n- [ ] weekly review\n- [ ] inbox zero\n",
+  "sels": [
+   {
+    "a": 20,
+    "h": 39
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:xdp": {
+  "text": "1. first\n2. second\n3. third\n",
+  "sels": [
+   {
+    "a": 9,
+    "h": 18
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:xdkP": {
+  "text": "- one\n- two\n- three\n- four\n",
+  "sels": [
+   {
+    "a": 6,
+    "h": 11
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:map": {
+  "text": "Intro line.\n\nOutro line.\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 13
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:J": {
+  "text": "This sentence was hard-wrapped by someone.\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:vgld": {
+  "text": "Call the vendor\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:ge": {
+  "text": "# Notes\nfirst\nsecond\nlast\n",
+  "sels": [
+   {
+    "a": 21,
+    "h": 21
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:em": {
+  "text": "This is *important* news\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 18
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:bold": {
+  "text": "A **bold** claim\n",
+  "sels": [
+   {
+    "a": 2,
+    "h": 9
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:code": {
+  "text": "Run `make install` first\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 17
+   }
+  ],
+  "primary": 0,
+  "mode": "select"
+ },
+ "drill:linktext": {
+  "text": "See [guide](https://example.com) first\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:linkurl": {
+  "text": "See [docs](/new) now\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:mr": {
+  "text": "An *underscored* word\n",
+  "sels": [
+   {
+    "a": 6,
+    "h": 6
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:md": {
+  "text": "Not that bold\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 4
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:fsp": {
+  "text": "the build passed\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:t.": {
+  "text": "Done.\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 4
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:alt.": {
+  "text": "one, two, three, four\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:flip": {
+  "text": "the quick brown fox\n",
+  "sels": [
+   {
+    "a": 14,
+    "h": 4
+   }
+  ],
+  "primary": 0,
+  "mode": "select"
+ },
+ "drill:slash": {
+  "text": "# Notes\n\nSome text here.\n\n## Setup\n\nMore text.\n",
+  "sels": [
+   {
+    "a": 29,
+    "h": 33
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:*n": {
+  "text": "TODO ship it\nnotes\nTODO call back\n",
+  "sels": [
+   {
+    "a": 19,
+    "h": 22
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:CCi": {
+  "text": "- apples\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 2,
+    "h": 2
+   },
+   {
+    "a": 11,
+    "h": 11
+   },
+   {
+    "a": 19,
+    "h": 19
+   }
+  ],
+  "primary": 2,
+  "mode": "normal"
+ },
+ "drill:check": {
+  "text": "- [ ] call vendor\n- [ ] send notes\n- [ ] book room\n",
+  "sels": [
+   {
+    "a": 6,
+    "h": 6
+   },
+   {
+    "a": 24,
+    "h": 24
+   },
+   {
+    "a": 41,
+    "h": 41
+   }
+  ],
+  "primary": 2,
+  "mode": "normal"
+ },
+ "drill:quote": {
+  "text": "> Quoted line one\n> quoted line two\n",
+  "sels": [
+   {
+    "a": 2,
+    "h": 2
+   },
+   {
+    "a": 20,
+    "h": 20
+   }
+  ],
+  "primary": 1,
+  "mode": "normal"
+ },
+ "drill:%s": {
+  "text": "The Initech launch is close.\nInitech ships Friday.\nAsk Initech support.\n",
+  "sels": [
+   {
+    "a": 11,
+    "h": 11
+   },
+   {
+    "a": 36,
+    "h": 36
+   },
+   {
+    "a": 62,
+    "h": 62
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:alts": {
+  "text": "`red`\n`green`\n`blue`\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 4
+   },
+   {
+    "a": 6,
+    "h": 12
+   },
+   {
+    "a": 14,
+    "h": 19
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:gd": {
+  "text": "done b\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   },
+   {
+    "a": 6,
+    "h": 6
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:comma": {
+  "text": "- apples\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 19,
+    "h": 19
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:cmt": {
+  "text": "port: 8080\n# debug: true\nhost: local\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 13
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:uncmt": {
+  "text": "cache: on\nttl: 60\nmode: fast\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   },
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 1,
+  "mode": "normal"
+ },
+ "drill:value": {
+  "text": "port: 9090\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:quoted": {
+  "text": "name: \"api\"\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:indent": {
+  "text": "server:\n  host: local\n  port: 80\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   },
+   {
+    "a": 24,
+    "h": 24
+   }
+  ],
+  "primary": 1,
+  "mode": "normal"
+ },
+ "drill:dedent": {
+  "text": "env:\n  name: prod\n",
+  "sels": [
+   {
+    "a": 7,
+    "h": 7
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:incr": {
+  "text": "replicas: 3\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "drill:dupblock": {
+  "text": "- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x\n",
+  "sels": [
+   {
+    "a": 23,
+    "h": 45
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:0:0": {
+  "text": "Fix the very very long sentence\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 12
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:0:1": {
+  "text": "Fix the very very long sentence\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 17
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:0:2": {
+  "text": "Fix the very long sentence\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 13
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:1:0": {
+  "text": "This is really quite simple\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 8
+   }
+  ],
+  "primary": 0,
+  "mode": "select"
+ },
+ "tut:1:1": {
+  "text": "This is really quite simple\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 20
+   }
+  ],
+  "primary": 0,
+  "mode": "select"
+ },
+ "tut:1:2": {
+  "text": "This is simple\n",
+  "sels": [
+   {
+    "a": 8,
+    "h": 8
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:1:3": {
+  "text": "This is really quite simple\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 20
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:2:0": {
+  "text": "Markdown is plain text\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 4
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:2:1": {
+  "text": "Remember to call back\n",
+  "sels": [
+   {
+    "a": 12,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:2:2": {
+  "text": "Remember to call back\n",
+  "sels": [
+   {
+    "a": 12,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:2:3": {
+  "text": "Remember to call back\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:3:0": {
+  "text": "- milk\n- eggs\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 13
+   }
+  ],
+  "primary": 0,
+  "mode": "insert"
+ },
+ "tut:3:1": {
+  "text": "- milk\n- eggs x2\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:3:2": {
+  "text": "- milk\n- eggs\n",
+  "sels": [
+   {
+    "a": 9,
+    "h": 9
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:3:3": {
+  "text": "- milk\n- eggs\n\n",
+  "sels": [
+   {
+    "a": 14,
+    "h": 14
+   }
+  ],
+  "primary": 0,
+  "mode": "insert"
+ },
+ "tut:3:4": {
+  "text": "- milk\n- eggs\n- tea\n",
+  "sels": [
+   {
+    "a": 19,
+    "h": 19
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:4:0": {
+  "text": "- apples\n- stale item\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 9,
+    "h": 21
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:4:1": {
+  "text": "- apples\n- stale item\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 9,
+    "h": 29
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:4:2": {
+  "text": "Intro line.\n\nA paragraph that\nruns two lines.\n\nOutro line.\n",
+  "sels": [
+   {
+    "a": 13,
+    "h": 45
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:4:3": {
+  "text": "See [the old docs](https://example.com) first\n",
+  "sels": [
+   {
+    "a": 5,
+    "h": 16
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:4:4": {
+  "text": "See [guide](https://example.com) first\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:5:0": null,
+ "tut:5:1": {
+  "text": "Call the vendor (maybe next week?)\n",
+  "sels": [
+   {
+    "a": 33,
+    "h": 33
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:5:2": {
+  "text": "Call the vendor\n",
+  "sels": [
+   {
+    "a": 15,
+    "h": 15
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:6:0": {
+  "text": "apples\npears\nplums\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   },
+   {
+    "a": 7,
+    "h": 7
+   }
+  ],
+  "primary": 1,
+  "mode": "normal"
+ },
+ "tut:6:1": {
+  "text": "apples\npears\nplums\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 0
+   },
+   {
+    "a": 7,
+    "h": 7
+   },
+   {
+    "a": 13,
+    "h": 13
+   }
+  ],
+  "primary": 2,
+  "mode": "normal"
+ },
+ "tut:6:2": {
+  "text": "- apples\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 2,
+    "h": 2
+   },
+   {
+    "a": 11,
+    "h": 11
+   },
+   {
+    "a": 19,
+    "h": 19
+   }
+  ],
+  "primary": 2,
+  "mode": "normal"
+ },
+ "tut:6:3": {
+  "text": "- apples\n- pears\n- plums\n",
+  "sels": [
+   {
+    "a": 19,
+    "h": 19
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:6:4": {
+  "text": "The draft is late.\nSend the draft.\nArchive the draft.\n",
+  "sels": [
+   {
+    "a": 0,
+    "h": 53
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:6:5": {
+  "text": "The draft is late.\nSend the draft.\nArchive the draft.\n",
+  "sels": [
+   {
+    "a": 4,
+    "h": 8
+   },
+   {
+    "a": 28,
+    "h": 32
+   },
+   {
+    "a": 47,
+    "h": 51
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:6:6": {
+  "text": "The report is late.\nSend the report.\nArchive the report.\n",
+  "sels": [
+   {
+    "a": 10,
+    "h": 10
+   },
+   {
+    "a": 35,
+    "h": 35
+   },
+   {
+    "a": 55,
+    "h": 55
+   }
+  ],
+  "primary": 0,
+  "mode": "normal"
+ },
+ "tut:7:0": null
+}

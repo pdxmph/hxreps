@@ -50,3 +50,5 @@ Workers Builds watches `pdxmph/hxreps` on `main` and runs `npx wrangler deploy` 
 ## Tests
 
 `tests/footer-layout.mjs` checks the footer's two-row layout at 1280, 1000 and 390px in headless Chromium. It needs Playwright; point `PLAYWRIGHT` at its `index.mjs` and `CHROME` at a Chromium binary if they aren't resolvable. `tests/` is outside `public/`, so it is never deployed.
+
+`node tests/helix-snapshot.mjs` runs every drill's solution and every tutorial lesson through the Helix engine. It fails if a solution stops solving its drill or if any final text, selection or mode differs from `tests/helix-snapshot.json`. Re-record with `--write` only when a Helix change is intended.
