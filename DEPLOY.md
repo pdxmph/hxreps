@@ -52,3 +52,10 @@ Workers Builds watches `pdxmph/hxreps` on `main` and runs `npx wrangler deploy` 
 `tests/footer-layout.mjs` checks the footer's two-row layout at 1280, 1000 and 390px in headless Chromium. It needs Playwright; point `PLAYWRIGHT` at its `index.mjs` and `CHROME` at a Chromium binary if they aren't resolvable. `tests/` is outside `public/`, so it is never deployed.
 
 `node tests/helix-snapshot.mjs` runs every drill's solution and every tutorial lesson through the Helix engine. It fails if a solution stops solving its drill or if any final text, selection or mode differs from `tests/helix-snapshot.json`. Re-record with `--write` only when a Helix change is intended.
+
+### Hel mode tests
+
+- `node tests/flavor.mjs` covers the start/goal notation, the per-keymap drill lists (`hel:false`, `only:'hel'`, `hel:{…}` overrides) and Hel's goal checks.
+- `node tests/hel-engine.mjs --drills` replays every recorded case, Hel drill and Hel tutorial lesson through the browser engine's Hel path. It compares the result with what real Hel did, and checks that real Hel's result meets each Hel drill's goal. It needs no Emacs.
+- `node tests/hel/record.mjs` rebuilds `tests/hel/fixtures.json` by running everything through the installed Hel in batch Emacs. It needs Emacs and Hel (the mini: `~/.config/emacs/elpa/hel-*`) and takes about 20 seconds. Re-run it after changing a Hel drill or lesson, after adding a case to `tests/hel/cases.json`, and whenever Hel updates. Then run `hel-engine.mjs` again. `node tests/hel/show.mjs [id]` prints the recorded results readably.
+- `tests/hel-ui.mjs` checks the Helix | Hel switch and per-keymap progress in headless Chromium. Run it the same way as `footer-layout.mjs`, which also checks the footer with Hel on.
