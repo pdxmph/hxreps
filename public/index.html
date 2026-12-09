@@ -526,7 +526,7 @@ function buildFlav(stages,tutorial,flavor){const hel=flavor==='hel';
   return{stages:out,all:out.flatMap(st=>st.drills),tutorial:tut};}
 const TUTORIAL=[
 {name:"Select, then act",steps:[
- {start:"Fix the ⟦v⟧ery very long sentence",keys:"w",
+ {hel:{say:`<p>Hel edits the way you already do with a mouse: highlight something, then do something to it. The difference is that you highlight with keys.</p><p>Every movement key selects what it moves across. <kbd>w</kbd> moves to the next word.</p>`},start:"Fix the ⟦v⟧ery very long sentence",keys:"w",
   say:`<p>Helix edits the way you already do with a mouse: highlight something, then do something to it. The difference is that you highlight with keys.</p><p>Every movement key selects what it moves across. <kbd>w</kbd> moves to the next word.</p>`,
   after:`<p><code>very</code> and its trailing space are selected. Nothing was deleted. The motion showed you what it covers.</p>`},
  {keys:"w",say:`<p>Press it again and watch the left edge of the selection.</p>`,
@@ -535,30 +535,30 @@ const TUTORIAL=[
   after:`<p>Only the selected word went. A verb acts on whatever is selected when you press it. That is the whole grammar: <b>select, then act</b>.</p><p>If you know some vim: this is <kbd>dw</kbd> said backwards, and that reversal holds everywhere.</p>`},
 ]},
 {name:"v holds the anchor",steps:[
- {start:"This is ⟦r⟧eally quite simple",keys:"v",
+ {hel:{after:`<p>The status line says EXT: Hel calls this extending. Nothing else changed.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"v",
   say:`<p>A selection has two ends: the anchor, where it started, and the cursor. To cover more than one motion's worth, the anchor has to stay put.</p><p><kbd>v</kbd> switches to select mode, where motions <b>extend</b> instead of replace. It is the keyboard version of holding Shift.</p>`,
   after:`<p>The status line says SEL. Nothing else changed.</p>`},
- {keys:"w w",say:`<p>Same two motions as before.</p>`,after:`<p>Both words are covered, because the anchor stayed on the r.</p>`},
+ {hel:{after:`<p>Both words are covered, because the anchor stayed put just before the r.</p>`},keys:"w w",say:`<p>Same two motions as before.</p>`,after:`<p>Both words are covered, because the anchor stayed on the r.</p>`},
  {keys:"d",say:`<p>And the verb.</p>`,after:`<p>Two words gone. The verb also returns you to normal mode.</p>`},
- {start:"This is ⟦r⟧eally quite simple",keys:"2 w",
+ {hel:{say:`<p>A number before a motion repeats it.</p>`,after:`<p><kbd>2</kbd><kbd>w</kbd> covered both words. In Hel a count stretches one motion, so it reaches as far as <kbd>v</kbd><kbd>w</kbd><kbd>w</kbd>. Helix differs here: there, each repeat replaces the last.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"2 w",
   say:`<p>A number before a motion repeats it. But in normal mode each repeat replaces the last.</p>`,
   after:`<p><kbd>2</kbd><kbd>w</kbd> selected only the second word, exactly like <kbd>w</kbd><kbd>w</kbd>. To cover both, pin the anchor first: <kbd>v</kbd><kbd>2</kbd><kbd>w</kbd>.</p>`},
 ]},
-{name:"The cursor is a selection",steps:[
- {start:"Mark⟦k⟧down is plain text",keys:"d",
+{name:"The cursor is a selection",hel:{name:"No selection, a point"},steps:[
+ {hel:{start:"Markk⟦⟧down is plain text",say:`<p>With nothing selected, the cursor sits between two characters, as in any Emacs buffer. A verb with nothing selected acts on the character before the cursor, the way Backspace does.</p>`,after:`<p>The k before the cursor is gone. <kbd>D</kbd> would have taken the character after it. Helix is different: there the cursor is a one-character selection, and <kbd>d</kbd> deletes the character under it.</p>`},start:"Mark⟦k⟧down is plain text",keys:"d",
   say:`<p>There is no cursor apart from the selection. What looks like a cursor is a selection one character wide. So a verb with no motion acts on that one character.</p>`,
   after:`<p>One letter deleted, no motion needed.</p>`},
- {start:"Remember to ⟦c⟧all back",keys:"e",say:`<p>Selections stay until something replaces them, so you need a way back to one character. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`,
+ {hel:{say:`<p>Selections stay until something replaces them, so you need a way back to a bare cursor. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`},start:"Remember to ⟦c⟧all back",keys:"e",say:`<p>Selections stay until something replaces them, so you need a way back to one character. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`,
   after:`<p><kbd>e</kbd> stops on the last letter, so there is no trailing space. Use <kbd>e</kbd> when you are about to replace a word and <kbd>w</kbd> when you are about to remove it.</p>`},
- {keys:"Esc",say:`<p>Try Esc to cancel the selection.</p>`,after:`<p>Nothing happened. Esc leaves insert and select mode. It does not touch the selection.</p>`},
- {keys:";",say:`<p>The key you want is the semicolon.</p>`,after:`<p><kbd>;</kbd> collapses the selection onto its cursor end. A semicolon ends a statement; here it ends the selection.</p>`},
+ {hel:{after:`<p>The selection is gone and the cursor is back between two characters. In Hel, Esc drops the selection; in extend mode it first stops extending. Helix's Esc leaves the selection alone.</p>`},keys:"Esc",say:`<p>Try Esc to cancel the selection.</p>`,after:`<p>Nothing happened. Esc leaves insert and select mode. It does not touch the selection.</p>`},
+ {hel:{keys:"e ;",say:`<p>Select the word again with <kbd>e</kbd>, then try the semicolon.</p>`,after:`<p><kbd>;</kbd> also drops the selection, leaving the cursor at its moving end. A semicolon ends a statement; here it ends the selection. In extend mode it collapses the selection and keeps extending.</p>`},keys:";",say:`<p>The key you want is the semicolon.</p>`,after:`<p><kbd>;</kbd> collapses the selection onto its cursor end. A semicolon ends a statement; here it ends the selection.</p>`},
 ]},
 {name:"Typing text",steps:[
  {start:"- milk\n- ⟦e⟧ggs",keys:"A",
   say:`<p>So far every key has been a command. That is normal mode. To type text you enter insert mode, and there are six keys for it. They differ only in where the typing starts.</p><p><kbd>A</kbd> starts at the end of the line.</p>`,
   after:`<p>The status line says INS and the cursor is a thin bar after the last letter.</p>`},
- {keys:"Space x 2 Esc",say:`<p>Type something, then leave with Esc.</p>`,after:`<p>Back in normal mode. Everything typed in one visit to insert mode counts as a single change.</p>`},
- {keys:"u",say:`<p><kbd>u</kbd> is undo.</p>`,after:`<p>The whole insert went in one step. <kbd>U</kbd>, the capital, is redo.</p>`},
+ {hel:{after:`<p>Back in normal mode, and the cursor stays where you stopped typing.</p>`},keys:"Space x 2 Esc",say:`<p>Type something, then leave with Esc.</p>`,after:`<p>Back in normal mode. Everything typed in one visit to insert mode counts as a single change.</p>`},
+ {hel:{after:`<p>The insert is gone. Hel undoes typing a word at a time, and a single space belongs to the word after it, so this took one step. A longer insert takes one <kbd>u</kbd> per word. <kbd>U</kbd>, the capital, is redo.</p>`},keys:"u",say:`<p><kbd>u</kbd> is undo.</p>`,after:`<p>The whole insert went in one step. <kbd>U</kbd>, the capital, is redo.</p>`},
  {keys:"o",say:`<p><kbd>o</kbd> opens a new line below and starts typing on it.</p>`,after:`<p>A new line, already in insert mode.</p>`},
  {keys:"- Space t e a Esc",say:`<p>Add the item.</p>`,
   after:`<p>The six ways in, as three pairs. Lowercase works at the selection, the capital at the edge of the line:</p>
@@ -575,16 +575,27 @@ const TUTORIAL=[
   after:`<p>The whole line, including its line ending.</p>`},
  {keys:"x",say:`<p><kbd>x</kbd> is the exception to "motions replace". Press it again.</p>`,
   after:`<p>Two lines. Each <kbd>x</kbd> extends by one more, and <kbd>3</kbd><kbd>x</kbd> takes three at once.</p>`},
- {start:"Intro line.\n\n⟦A⟧ paragraph that\nruns two lines.\n\nOutro line.",keys:"m i p",
+ {hel:{say:`<p>The third way is to name the thing you are in. <kbd>m</kbd> is the mark prefix. <kbd>m</kbd><kbd>i</kbd> means "mark inside", and the next key says inside what: <kbd>p</kbd> for paragraph, <kbd>w</kbd> for word, or any bracket or quote character. In Hel you can leave out the <kbd>i</kbd>: <kbd>m</kbd><kbd>p</kbd> is the same.</p>`,after:`<p>The whole paragraph, from anywhere within it. <kbd>m</kbd><kbd>a</kbd><kbd>p</kbd>, "mark around", would take the blank line after it as well.</p>`},start:"Intro line.\n\n⟦A⟧ paragraph that\nruns two lines.\n\nOutro line.",keys:"m i p",
   say:`<p>The third way is to name the thing you are in. <kbd>m</kbd> is the match prefix. <kbd>m</kbd><kbd>i</kbd> means "match inside", and the next key says inside what: <kbd>p</kbd> for paragraph, <kbd>w</kbd> for word, or any bracket or quote character.</p>`,
   after:`<p>The whole paragraph, from anywhere within it. <kbd>m</kbd><kbd>a</kbd><kbd>p</kbd>, "match around", would take the blank line after it as well.</p>`},
  {start:"See [the old ⟦d⟧ocs](https://example.com) first",keys:"m i [",
   say:`<p>The same prefix works on anything with an opening and closing mark. Here, a Markdown link's text.</p>`,
   after:`<p>Everything between the brackets, selected and waiting for a verb.</p>`},
- {keys:"c g u i d e Esc",say:`<p><kbd>c</kbd> is change: delete the selection and start typing.</p>`,after:`<p>"Match inside brackets, change." With <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},
+ {hel:{after:`<p>"Mark inside brackets, change." <kbd>m</kbd><kbd>[</kbd> does the same with one key less, and with <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},keys:"c g u i d e Esc",say:`<p><kbd>c</kbd> is change: delete the selection and start typing.</p>`,after:`<p>"Match inside brackets, change." With <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},
 ]},
 {name:"Recipes",steps:[
- {say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, or a goto that only moves the cursor (<kbd>gl</kbd>, <kbd>ge</kbd>, <kbd>gg</kbd>, <kbd>j</kbd>, <kbd>k</kbd>), press <kbd>v</kbd> first.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
+ {hel:{say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, press <kbd>v</kbd> first. Hel's gotos (<kbd>gl</kbd>, <kbd>gh</kbd>, <kbd>gs</kbd>) select by themselves.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
+<div class="tw"><table><tr><th>to act on</th><th>select with</th><th>note</th></tr>
+<tr><td>the character before the cursor</td><td>nothing</td><td><kbd>d</kbd> takes it; <kbd>D</kbd> takes the one after</td></tr>
+<tr><td>a word and its space</td><td><kbd>w</kbd></td><td>for deleting</td></tr>
+<tr><td>a word, no space</td><td><kbd>e</kbd> or <kbd>mw</kbd></td><td>for changing; mw works mid-word</td></tr>
+<tr><td>two words</td><td><kbd>2w</kbd></td><td>a count stretches one motion</td></tr>
+<tr><td>the line</td><td><kbd>x</kbd></td><td>again for more lines</td></tr>
+<tr><td>to end of line</td><td><kbd>gl</kbd></td><td>gl selects as it goes</td></tr>
+<tr><td>up to a character</td><td><kbd>t</kbd> + character</td><td><kbd>f</kbd> includes the character</td></tr>
+<tr><td>the paragraph</td><td><kbd>mp</kbd></td><td><kbd>map</kbd> adds the blank line</td></tr>
+<tr><td>inside [ ] ( ) " "</td><td><kbd>m</kbd> + the mark</td><td><kbd>ma</kbd> + the mark includes it</td></tr>
+<tr><td>the whole file</td><td><kbd>%</kbd></td><td></td></tr></table></div>`},say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, or a goto that only moves the cursor (<kbd>gl</kbd>, <kbd>ge</kbd>, <kbd>gg</kbd>, <kbd>j</kbd>, <kbd>k</kbd>), press <kbd>v</kbd> first.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
 <div class="tw"><table><tr><th>to act on</th><th>select with</th><th>note</th></tr>
 <tr><td>one character</td><td>nothing</td><td>the cursor already is one</td></tr>
 <tr><td>a word and its space</td><td><kbd>w</kbd></td><td>for deleting</td></tr>
@@ -596,13 +607,13 @@ const TUTORIAL=[
 <tr><td>the paragraph</td><td><kbd>mip</kbd></td><td><kbd>map</kbd> adds the blank line</td></tr>
 <tr><td>inside [ ] ( ) " "</td><td><kbd>mi</kbd> + the mark</td><td><kbd>ma</kbd> includes the marks</td></tr>
 <tr><td>the whole file</td><td><kbd>%</kbd></td><td></td></tr></table></div>`},
- {start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"g l",say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, but gotos do not select on the way. Try it bare.</p>`,
+ {hel:{say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, and in Hel it selects on the way.</p>`,after:`<p>Everything from the cursor to the end of the line is selected. A verb now would act on all of it.</p>`},start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"g l",say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, but gotos do not select on the way. Try it bare.</p>`,
   after:`<p>The cursor moved and the selection is still one character wide. A verb now would hit one character.</p>`},
- {start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"v g l d",say:`<p>Same line again. This time pin the anchor.</p>`,
+ {hel:{keys:"g l d",say:`<p>Same line again, this time with the verb.</p>`,after:`<p>No <kbd>v</kbd> needed. In Helix, <kbd>gl</kbd> only moves the cursor, so there you would press <kbd>v</kbd> first.</p>`},start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"v g l d",say:`<p>Same line again. This time pin the anchor.</p>`,
   after:`<p>With <kbd>v</kbd> holding the anchor, the goto became a selection.</p>`},
 ]},
 {name:"Many cursors",steps:[
- {start:"⟦a⟧pples\npears\nplums",keys:"C",
+ {hel:{say:`<p>Verbs act on "the selection", and there can be more than one. Several cursors means the same edit in several places, which is how Hel does bulk edits.</p><p><kbd>C</kbd> copies the cursor onto the next line.</p>`},start:"⟦a⟧pples\npears\nplums",keys:"C",
   say:`<p>Verbs act on "the selection", and there can be more than one. Several selections means the same edit in several places, which is how Helix does bulk edits.</p><p><kbd>C</kbd> copies the cursor onto the next line.</p>`,
   after:`<p>Two cursors. The status line shows 2 sel.</p>`},
  {keys:"C",say:`<p>Once more.</p>`,after:`<p>Three cursors, one per line.</p>`},
@@ -610,10 +621,32 @@ const TUTORIAL=[
  {keys:",",say:`<p>The three cursors are still there, and Esc will not remove them.</p>`,after:`<p>The comma keeps only the primary selection. A comma separates items in a list; press it to keep just one.</p>`},
  {start:"⟦T⟧he draft is late.\nSend the draft.\nArchive the draft.",keys:"%",say:`<p>The other way to get many selections is to start big and narrow down. <kbd>%</kbd> selects the whole file.</p>`,after:`<p>One selection covering everything.</p>`},
  {keys:"s d r a f t Enter",say:`<p><kbd>s</kbd> keeps only the matches for a pattern inside the current selection.</p>`,after:`<p>Three selections, each a <code>draft</code>.</p>`},
- {keys:"c r e p o r t Esc",say:`<p>Any verb now runs three times.</p>`,after:`<p>That is find and replace in Helix: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mip</kbd> instead of <kbd>%</kbd>.</p>`},
+ {hel:{after:`<p>That is find and replace in Hel: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mp</kbd> instead of <kbd>%</kbd>.</p>`},keys:"c r e p o r t Esc",say:`<p>Any verb now runs three times.</p>`,after:`<p>That is find and replace in Helix: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mip</kbd> instead of <kbd>%</kbd>.</p>`},
 ]},
 {name:"Names for the keys",steps:[
- {say:`<p>Most Helix keys are the first letter of a word. Four prefixes carry most of the load, and each has one meaning.</p>
+ {hel:{say:`<p>Most Hel keys are the first letter of a word. Three prefixes carry most of the load, and each has one meaning.</p>
+<div class="tw"><table><tr><th>prefix</th><th>say</th><th>then</th></tr>
+<tr><td><kbd>m</kbd></td><td>mark</td><td><kbd>w</kbd> word · <kbd>p</kbd> paragraph · a bracket or quote · <kbd>i</kbd> inside · <kbd>a</kbd> around · <kbd>m</kbd> matching bracket · <kbd>s</kbd> surround · <kbd>r</kbd> replace · <kbd>d</kbd> delete</td></tr>
+<tr><td><kbd>g</kbd></td><td>goto</td><td><kbd>h</kbd> far left · <kbd>l</kbd> far right · <kbd>s</kbd> start of text (all three select) · <kbd>g</kbd> top · <kbd>e</kbd> end · <kbd>w</kbd> word · <kbd>c</kbd> comment</td></tr>
+<tr><td><kbd>Alt</kbd></td><td>the sibling</td><td><kbd>;</kbd> flip ends · <kbd>&#96;</kbd> uppercase · <kbd>s</kbd> split on lines · <kbd>c</kbd> copy the cursor up</td></tr></table></div>
+<p style="margin-top:12px">Single keys worth a name:</p>
+<div class="tw"><table><tr><th>key</th><th>say</th></tr>
+<tr><td><kbd>w</kbd> <kbd>e</kbd> <kbd>b</kbd></td><td>word, end of word, back a word</td></tr>
+<tr><td><kbd>f</kbd> <kbd>t</kbd></td><td>find a character, till just before it</td></tr>
+<tr><td><kbd>x</kbd></td><td>extend to the line (x it out)</td></tr>
+<tr><td><kbd>v</kbd></td><td>extend: pin the anchor, like holding Shift</td></tr>
+<tr><td><kbd>;</kbd></td><td>a semicolon ends the selection</td></tr>
+<tr><td><kbd>,</kbd></td><td>a comma separates a list: keep one cursor</td></tr>
+<tr><td><kbd>%</kbd></td><td>100% of the file</td></tr>
+<tr><td><kbd>s</kbd></td><td>select within</td></tr>
+<tr><td><kbd>C</kbd></td><td>copy the cursor down</td></tr>
+<tr><td><kbd>d</kbd> <kbd>D</kbd></td><td>delete back (cut), delete forward (no copy)</td></tr>
+<tr><td><kbd>c</kbd> <kbd>y</kbd> <kbd>p</kbd></td><td>change, yank (copy), paste</td></tr>
+<tr><td><kbd>J</kbd></td><td>join lines</td></tr>
+<tr><td><kbd>u</kbd> <kbd>U</kbd></td><td>undo, and shifted: undo the undo</td></tr>
+<tr><td><kbd>&gt;</kbd> <kbd>&lt;</kbd></td><td>the bracket points the way the text moves, one column at a time</td></tr>
+<tr><td><kbd>:</kbd></td><td>M-x, run any command by name</td></tr>
+<tr><td><kbd>z</kbd><kbd>x</kbd></td><td>save</td></tr></table></div>`},say:`<p>Most Helix keys are the first letter of a word. Four prefixes carry most of the load, and each has one meaning.</p>
 <div class="tw"><table><tr><th>prefix</th><th>say</th><th>then</th></tr>
 <tr><td><kbd>m</kbd></td><td>match</td><td><kbd>i</kbd> inside · <kbd>a</kbd> around · <kbd>s</kbd> surround · <kbd>r</kbd> replace · <kbd>d</kbd> delete</td></tr>
 <tr><td><kbd>g</kbd></td><td>goto</td><td><kbd>h</kbd> far left · <kbd>l</kbd> far right · <kbd>s</kbd> start of text · <kbd>g</kbd> top · <kbd>e</kbd> end · <kbd>w</kbd> word · <kbd>.</kbd> last change</td></tr>
