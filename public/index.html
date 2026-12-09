@@ -89,6 +89,8 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .buf span.cur{background:var(--cur);color:var(--cur-fg)}
 .buf span.cur2{background:var(--cur2);color:var(--cur-fg)}
 .buf span.ibar{box-shadow:inset 2px 0 0 var(--cur)}
+.buf span.hbar{box-shadow:inset 2px 0 0 var(--cur)}
+.buf span.hbar2{box-shadow:inset 2px 0 0 var(--cur2)}
 .buf.goal{opacity:.92}
 .statusline{font-family:var(--mono);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .modetag{background:var(--accent);color:var(--accent-fg);padding:0 8px;border-radius:3px;font-weight:600}
@@ -174,7 +176,8 @@ const pt=p=>({a:p,h:p});
 function lineStart(t,i){return i<=0?0:t.lastIndexOf('\n',i-1)+1;}
 function lineEnd(t,i){return t.indexOf('\n',i);}
 function cat(c,big){if(c===undefined||c==='\n')return'n';if(c===' '||c==='\t')return's';if(big)return'w';return /\w/.test(c)?'w':'p';}
-function newState(text,sels,primary,flavor){const hel=flavor==='hel';return{flavor:hel?'hel':'helix',text,sels:sels.map(([a,h,p])=>hel&&(p||a===h)?{a,h:a,pt:true}:{a,h}),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};}
+function newState(text,sels,primary,flavor){const hel=flavor==='hel';const S={flavor:hel?'hel':'helix',text,sels:sels.map(([a,h,p])=>hel&&(p||a===h)?{a,h:a,pt:true}:{a,h}),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};
+  if(hel)helInit(S,S.sels.map(helCursor),primary);return S;}
 function norm(S){
   if(!S.text.endsWith('\n'))S.text+='\n';
   const n=S.text.length,cl=x=>Math.max(0,Math.min(n-1,x));
@@ -189,7 +192,7 @@ function norm(S){
 }
 // Hel: a selection is a point between characters ({a:g,h:g,pt:true}) or an active region (inclusive a..h, as in Helix).
 // helCursor gives Emacs's view: 0-based point and mark gaps, mark null when there is no region.
-function helCursor(s){if(s.pt)return{point:s.h,mark:null};return s.h>=s.a?{point:s.h+1,mark:s.a}:{point:s.h,mark:s.a+1};}
+function helCursor(s){if(s.pt)return{point:s.h,mark:s.act?s.h:null};return s.h>=s.a?{point:s.h+1,mark:s.a}:{point:s.h,mark:s.a+1};}
 function helPoint(s){return helCursor(s).point;}
 function snap(S){S.undo.push({text:S.text,sels:S.sels.map(s=>({...s})),primary:S.primary});S.redo=[];}
 function applyEdits(S,eds){let out='',last=0;const pos=[];for(const e of eds){out+=S.text.slice(last,e.from);pos.push(out.length);out+=e.text;last=e.to;}out+=S.text.slice(last);S.text=out;return pos;}
@@ -340,6 +343,7 @@ function feedPending(S,k){const p=S.pending,n=S.pcount;S.pending=null;
   else if(p==='r'){if(ch.length===1&&ch!=='\n')caseOp(S,x=>x.replace(/[^\n]/g,()=>ch));}
 }
 function feed(S,k){
+  if(S.flavor==='hel')return feedHel(S,k);
   S.keys++;
   if(S.prompt)return feedPrompt(S,k);
   if(S.mode==='insert')return feedInsert(S,k);
@@ -407,6 +411,7 @@ function isSolved(S,d){
   if(S.mode==='insert'||S.prompt||S.pending!==null||S.count)return false;
   if(S.text!==d.goalText)return false;
   if(d.goalSel){const a=S.sels.map(rng),b=d.goalSel;if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i][0]!==b[i][0]||a[i][1]!==b[i][1])return false;}
+  if(d.goalSel&&S.flavor==='hel'){for(let i=0;i<d.goalSel.length;i++){const g=d.goalSel[i];if(!!S.sels[i].pt!==(!!g[2]||g[0]===g[1]))return false;}}
   if(d.goalHead!==undefined&&S.sels[S.primary].h!==d.goalHead)return false;
   if(d.goalIn){const hh=S.sels[S.primary].h;if(hh<d.goalIn[0]||hh>d.goalIn[1])return false;}
   return true;
@@ -625,6 +630,158 @@ const TUTORIAL=[
 ]},
 ];
 const FLAV={helix:buildFlav(STAGES,TUTORIAL,'helix'),hel:buildFlav(STAGES,TUTORIAL,'hel')};
+/* ---------- Hel engine ----------
+   Hel follows Emacs: a cursor is a point between characters, with a mark when a region is active.
+   S.hc holds the cursors as {p, m} (0-based gaps, m null with no region), S.hp is the real cursor,
+   S.ext is Hel's extend flag (v). S.sels/S.primary are derived from them for drawing and goals.
+   Behaviour is ported from hel-20261116.626 and checked against it by tests/hel-engine.mjs. */
+const HWS=c=>c===' '||c==='\t'||c==='\f';
+const HNL=c=>c==='\n'||c==='\r';
+const HW=c=>c!==undefined&&/[\p{L}\p{N}']/u.test(c);            // [[:word:]] in text-mode: letters, digits, apostrophe
+const HP=c=>c!==undefined&&!HW(c)&&!HWS(c)&&!HNL(c);
+function hBol(t,p){return t.lastIndexOf('\n',p-1)+1;}
+function hEol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i;}
+function hNextBol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i+1;}
+function helSelOf(c){if(c.m===null)return{a:c.p,h:c.p,pt:true};if(c.p>c.m)return{a:c.m,h:c.p-1};if(c.p<c.m)return{a:c.m-1,h:c.p};return{a:c.p,h:c.p,pt:true,act:true};}
+function helInit(S,cursors,primary){S.hc=cursors.map(c=>({p:c.point,m:c.mark}));S.hp=primary||0;S.ext=false;S.kill=[];S.hund=[];S.hred=[];S.lastVert=false;helSync(S);return S;}
+function helFromCursors(text,cursors,primary){return helInit(newState(text,[],0,'hel'),cursors,primary);}
+function helSync(S){const prim=S.hc[S.hp];S.hc.sort((x,y)=>x.p-y.p||(x.m??x.p)-(y.m??y.p));S.hp=Math.max(0,S.hc.indexOf(prim));S.sels=S.hc.map(helSelOf);S.primary=S.hp;}
+function helView(S){return{text:S.text,cursors:S.hc.map(c=>({point:c.p,mark:c.m})),primary:S.hp,state:S.mode==='insert'?'insert':S.ext?'extend':'normal'};}
+const hBeg=c=>c.m===null?c.p:Math.min(c.p,c.m), hEnd=c=>c.m===null?c.p:Math.max(c.p,c.m);
+const hReg=c=>c.m!==null&&c.m!==undefined;
+const hDir=c=>c.p<c.m?-1:1;
+function hEnsure(c,d){if(hReg(c)&&hDir(c)!==d){const x=c.p;c.p=c.m;c.m=x;}}
+function hSet(c,start,end,dir){if(dir&&((dir>0)!==(start<=end))){const x=start;start=end;end=x;}c.m=start;c.p=end;}
+// Merge cursors whose regions overlap or whose points coincide (Hel's :merge-selections).
+function helMerge(S){const prim=S.hc[S.hp];const cs=[...S.hc].sort((x,y)=>hBeg(x)-hBeg(y));const out=[];
+  for(const c of cs){const l=out[out.length-1];
+    if(l&&(hBeg(c)<hEnd(l)||(hBeg(c)===hBeg(l)&&hEnd(c)===hEnd(l)))){const b=Math.min(hBeg(l),hBeg(c)),e=Math.max(hEnd(l),hEnd(c));
+      if(hReg(l)||hReg(c)){const d=hReg(l)?hDir(l):hDir(c);hSet(l,b,e,d);}if(c===prim)S.hp=-2;continue;}
+    out.push(c);if(c===prim)S.hp=-1;}
+  S.hc=out;S.hp=Math.max(0,out.indexOf(prim));helSync(S);}
+// Replace text[from,to) with str; every cursor's point, mark and inactive mark move like Emacs markers.
+function hEdit(S,from,to,str){S.text=S.text.slice(0,from)+str+S.text.slice(to);const d=str.length-(to-from);
+  const mv=x=>x===null||x===undefined?x:x>=to&&to>from?x+d:x>from?(x<to?from:x+d):x;
+  for(const c of S.hc){c.p=mv(c.p);c.m=mv(c.m);if(c.im!==undefined)c.im=mv(c.im);}}
+function hLinewise(t,c,dir){if(!hReg(c)||c.m===c.p)return false;const b=hBeg(c),e=hEnd(c);
+  if(dir===undefined)return hBol(t,b)===b&&hBol(t,e)===e;
+  if(dir<=0)return hBol(t,b)===b&&hEol(t,b)<e;
+  return hBol(t,e)===e&&hBol(t,e-1)>=b;}
+function hFwdLine(t,p,n){let q=hBol(t,p);
+  if(n>0){for(let i=0;i<n;i++){if(q>=t.length)break;q=hNextBol(t,q);}}else{for(let i=0;i<-n;i++){if(q===0)break;q=hBol(t,q-1);}}return q;}
+function hCountLines(t,b,e){let n=0;for(let i=b;i<e;i++)if(t[i]==='\n')n++;if(e>b&&t[e-1]!=='\n')n++;return n;}
+function hExpandFull(t,c,dir){if(hLinewise(t,c))return false;
+  if(hReg(c)){const d=dir||hDir(c);hSet(c,hBol(t,hBeg(c)),hNextBol(t,hEnd(c)),d);}
+  else hSet(c,hBol(t,c.p),hNextBol(t,c.p),dir<0?-1:undefined);
+  return true;}
+function hExpandLine(t,c,count){const md=count<0?-1:1;if(hExpandFull(t,c,md))count-=md;
+  if(count){const rd=hDir(c);let end=hFwdLine(t,c.p,count);if(end===c.m)end=hFwdLine(t,end,md);
+    const nd=end<c.m?-1:1,start=rd!==nd?hFwdLine(t,c.m,-md):c.m;c.m=start;c.p=end;}
+  if(hCountLines(t,hBeg(c),hEnd(c))===1)hEnsure(c,-1);}
+// One step of hel--forward-word (big: hel--forward-WORD), or -1 for backward.
+function hWordStep(t,p,dir,big){const n=t.length,ch=q=>dir>0?t[q]:t[q-1],ok=q=>dir>0?q<n:q>0;
+  while(ok(p)&&HNL(ch(p)))p+=dir;
+  while(ok(p)&&HWS(ch(p)))p+=dir;
+  if(!ok(p)||ch(p)==='\n')return p;
+  const run=f=>{let q=p;while(ok(q)&&f(ch(q)))q+=dir;return q;};
+  if(big)return run(c=>!HWS(c)&&!HNL(c));
+  const q=run(HP);if(q!==p)return q;
+  return run(HW);}
+function hFwdThing(t,p,n,big){const dir=n<0?-1:1;for(let i=0;i<Math.abs(n);i++){const q=hWordStep(t,p,dir,big);if(q===p)break;p=q;}return p;}
+function hIndentOf(t,ls){let q=ls;while(t[q]===' '||t[q]==='\t')q++;return t.slice(ls,q);}
+function hPrevIndent(t,ls){let l=ls;while(l>0){l=hBol(t,l-1);if(hEol(t,l)>l+hIndentOf(t,l).length)return hIndentOf(t,l);if(l===0)break;}return'';}
+function hKill(S,strs){if(strs.length)S.kill.unshift(strs);}
+function hYank(S,i){const e=S.kill[0];return e?e[Math.min(i,e.length-1)]:null;}
+function hTransform(str,linewise){if(str&&(linewise!==str.endsWith('\n')))return linewise?str+'\n':str.replace(/[\r\n]+$/,'');return str;}
+function hFind(S,ch,kind){const t=S.text,re=new RegExp(ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),/[a-z]/.test(ch)?'i':'');
+  for(const c of S.hc){if(!S.ext)c.m=c.p;
+    if(kind==='f'||kind==='t'){let q=c.p;if(kind==='t'){if(q>=t.length)continue;q++;c.p=q;}
+      let i=-1;for(let j=q;j<t.length;j++)if(re.test(t[j])){i=j;break;}
+      if(i>=0)c.p=kind==='f'?i+1:i;}
+    else{let q=c.p;if(kind==='T'){if(q<=0)continue;q--;c.p=q;}
+      let i=-1;for(let j=q-1;j>=0;j--)if(re.test(t[j])){i=j;break;}
+      if(i>=0)c.p=kind==='F'?i:i+1;}}
+  if(S.ext)helMerge(S);}
+function hSnapOf(S){return{text:S.text,hc:S.hc.map(c=>({p:c.p,m:c.m})),hp:S.hp};}
+function hRestore(S,u){S.text=u.text;S.hc=u.hc.map(c=>({...c}));S.hp=u.hp;}
+function hCommit(S){if(S.pre&&!S.prePushed&&S.text!==S.pre.text){S.hund.push(S.pre);S.hred=[];S.prePushed=true;}}
+function hEnterInsert(S,was){S.mode='insert';S.insWas=was;S.insKind='other';for(const c of S.hc){c.im=c.m;c.m=null;}}
+// Hel's fine undo: a typing step ends where the kind of editing changes; one space belongs to the word after it.
+function hUndoKind(S,k){if(k==='Space')return S.insKind==='first-space'||S.insKind==='space'?'space':'first-space';return k.length===1?'typing':'other';}
+function hSplit(p,c){const typing=x=>x==='typing'||x==='first-space'||x==='space';
+  if(typing(p)&&!typing(c))return true;if(p==='first-space')return false;
+  const g=x=>x==='first-space'?'space':x;return g(p)!==g(c);}
+function helInsert(S,k){
+  if(k==='Esc'){S.mode='normal';for(const c of S.hc){if(S.insWas)c.m=c.im===undefined?null:c.im;delete c.im;}helSync(S);return;}
+  const kind=hUndoKind(S,k);if(hSplit(S.insKind,kind)){hCommit(S);S.pre=hSnapOf(S);S.prePushed=false;}S.insKind=kind;
+  for(let i=0;i<S.hc.length;i++){const c=S.hc[i],t=S.text;
+    if(k==='Backspace'){if(c.p>0)hEdit(S,c.p-1,c.p,'');continue;}
+    let str=k==='Space'?' ':k==='Enter'?'\n':k.length===1?k:null;if(str===null)continue;
+    if(k==='Enter'){const ind=hIndentOf(t,hBol(t,c.p));str+=ind;}
+    const at=c.p;hEdit(S,at,at,str);c.p=at+str.length;}
+  hCommit(S);helSync(S);}
+function helPending(S,k){const p=S.pending,n=S.pcount;S.pending=null;
+  if(k==='Esc')return;const ch=k==='Space'?' ':k==='Enter'?'\n':k;if(ch.length!==1)return;
+  if('ftFT'.includes(p))return hFind(S,ch,p);
+  if(p==='r'){for(const c of S.hc){const t=S.text;
+      if(hReg(c)){const b=hBeg(c),e=hEnd(c);hEdit(S,b,e,t.slice(b,e).replace(/[^\n]/g,ch));}
+      else{const b=Math.max(0,c.p-n),save=c.p;hEdit(S,b,c.p,ch.repeat(c.p-b));c.p=save;}}return;}
+  if(p==='R'){for(const c of S.hc){const e=Math.min(S.text.length,c.p+n),save=c.p;hEdit(S,c.p,e,ch.repeat(e-c.p));c.p=save;}return;}
+}
+function feedHel(S,k){S.keys++;
+  if(S.prompt)return;
+  if(S.mode==='insert'){helInsert(S,k);return;}
+  if(S.pending!==null){S.pre=hSnapOf(S);S.prePushed=false;helPending(S,k);hCommit(S);helSync(S);return;}
+  if(/^[1-9]$/.test(k)||(k==='0'&&S.count)){S.count+=k;return;}
+  const had=!!S.count,n=had?Math.min(parseInt(S.count,10),99):1;S.count='';
+  const vert=k==='j'||k==='k';if(!vert)S.lastVert=false;
+  S.pre=hSnapOf(S);S.prePushed=false;
+  const t=S.text,N=t.length,ext=S.ext,each=f=>{for(const c of S.hc)f(c);};
+  switch(k){
+    case'h':case'l':each(c=>{if(!ext)c.m=null;c.p=Math.max(0,Math.min(N,c.p+(k==='l'?n:-n)));});if(ext)helMerge(S);break;
+    case'j':case'k':{if(!S.lastVert)each(c=>{c.g=c.gl?Infinity:c.p-hBol(t,c.p);});S.lastVert=true;
+      each(c=>{if(ext&&hLinewise(t,c)){hExpandLine(t,c,k==='j'?n:-n);return;}if(!ext)c.m=null;
+        let ls=hBol(t,c.p);for(let i=0;i<n;i++){if(k==='j'){const nl=t.indexOf('\n',ls);if(nl<0||nl+1>N)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}}
+        c.p=Math.min(ls+c.g,hEol(t,ls));});if(ext)helMerge(S);break;}
+    case'w':case'W':each(c=>{let p=c.p;while(p<N&&HNL(t[p]))p++;const start=ext?c.m:p;let cnt=n;if(HWS(t[p]))cnt--;
+      p=hFwdThing(t,p,cnt,k==='W');while(p<N&&HWS(t[p]))p++;c.m=start;c.p=p;});if(ext)helMerge(S);break;
+    case'e':case'E':each(c=>{let p=c.p;while(p<N&&HNL(t[p]))p++;const start=ext?c.m:p;c.m=start;c.p=hFwdThing(t,p,n,k==='E');});if(ext)helMerge(S);break;
+    case'b':case'B':each(c=>{let p=c.p;while(p>0&&HNL(t[p-1]))p--;const start=ext?c.m:p;c.m=start;c.p=hFwdThing(t,p,-n,k==='B');});if(ext)helMerge(S);break;
+    case'f':case't':case'F':case'T':S.pending=k;S.pcount=n;break;
+    case'r':case'R':
+      if(k==='R'&&S.hc.some(hReg)){const strs=[];S.hc.forEach((c,i)=>{if(!hReg(c))return;const d=hDir(c),lw=hLinewise(S.text,c,d),b=hBeg(c);
+          hEdit(S,b,hEnd(c),'');const str=hTransform(hYank(S,i)??'',lw);hEdit(S,b,b,str);hSet(c,b,b+str.length,d);});S.ext=false;break;}
+      S.pending=k;S.pcount=n;break;
+    case'v':S.ext=!ext;if(S.ext)each(c=>{if(!hReg(c))c.m=c.p;});break;
+    case'Esc':if(ext)S.ext=false;else each(c=>{c.m=null;});break;
+    case';':each(c=>{if(ext)c.m=c.p;else c.m=null;});break;
+    case'A-;':each(c=>{if(hReg(c)){const x=c.p;c.p=c.m;c.m=x;}});break;
+    case'%':S.hc=[{p:0,m:N}];S.hp=0;break;
+    case'x':case'X':each(c=>hExpandLine(S.text,c,k==='x'?n:-n));helMerge(S);break;
+    case'd':case'D':{const strs=[];S.hc.forEach(c=>{if(hReg(c)){const b=hBeg(c),e=hEnd(c);strs.push(S.text.slice(b,e));hEdit(S,b,e,'');c.p=b;c.m=null;}
+        else if(k==='d'){const b=Math.max(0,c.p-n);hEdit(S,b,c.p,'');}else hEdit(S,c.p,Math.min(S.text.length,c.p+n),'');});
+      if(k==='d')hKill(S,strs);S.ext=false;helMerge(S);break;}
+    case'y':if(hReg(S.hc[S.hp])){hKill(S,S.hc.filter(hReg).map(c=>S.text.slice(hBeg(c),hEnd(c))));S.ext=false;}break;
+    case'p':case'P':{if(!S.kill.length)break;const dir=k==='p'?1:-1;S.hc.forEach((c,i)=>{const rd=hReg(c)?hDir(c):1;let lw=false;
+        if(hReg(c)){hEnsure(c,dir);lw=hLinewise(S.text,c,dir);}const str=hTransform(hYank(S,i),lw),at=c.p;hEdit(S,at,at,str);hSet(c,at,at+str.length,rd);});S.ext=false;break;}
+    case'c':{const was=S.hc.some(hReg);S.hc.forEach(c=>{const t2=S.text;
+        if(hReg(c)){const lw=hLinewise(t2,c),b=hBeg(c);hKill(S,[t2.slice(b,hEnd(c))]);hEdit(S,b,hEnd(c),'');c.p=b;c.m=b;
+          if(lw){hEdit(S,b,b,'\n');c.p=b;}}
+        else if(c.p>hBol(t2,c.p))hEdit(S,c.p-1,c.p,'');});
+      hEnterInsert(S,was);break;}
+    case'i':{const was=S.hc.some(hReg);each(c=>hEnsure(c,-1));hEnterInsert(S,was);break;}
+    case'a':{const was=S.hc.some(hReg);each(c=>{if(hReg(c)){hEnsure(c,1);if(hLinewise(S.text,c))c.p--;}});hEnterInsert(S,was);break;}
+    case'I':case'A':{let was=S.hc.some(hReg);const seen=new Set();S.hc=S.hc.filter(c=>{const l=hBol(t,c.p);if(seen.has(l))return c===S.hc[S.hp];seen.add(l);return true;});
+      each(c=>{if(k==='I'){let q=hBol(t,c.p);while(HWS(t[q]))q++;c.p=q;was=true;}else c.p=hEol(t,c.p);c.m=c.p;});hEnterInsert(S,was);break;}
+    case'o':case'O':{const was=S.hc.some(hReg);S.hc.forEach(c=>{const t2=S.text;
+        if(k==='o'){if(hReg(c))hEnsure(c,1);const at=hLinewise(t2,c)?c.p-1:hEol(t2,c.p);hEdit(S,at,at,'\n');const ind=hIndentOf(S.text,hBol(S.text,at));hEdit(S,at+1,at+1,ind);c.p=at+1+ind.length;}
+        else{if(hReg(c))hEnsure(c,-1);const ls=hBol(t2,c.p);hEdit(S,ls,ls,'\n');const ind=hPrevIndent(S.text,ls);hEdit(S,ls,ls,ind);c.p=ls+ind.length;}
+        c.m=c.p;});
+      hEnterInsert(S,was);break;}
+    case'u':if(S.hund.length){S.hred.push(hSnapOf(S));hRestore(S,S.hund.pop());S.ext=false;}S.pre=null;break;
+    case'U':if(S.hred.length){S.hund.push(hSnapOf(S));hRestore(S,S.hred.pop());each(c=>{if(c.m===null)c.m=c.p;});}S.pre=null;break;
+  }
+  hCommit(S);helSync(S);}
 /*ENGINE-END*/
 
 const cur=()=>FLAV[app.flavor];
@@ -721,7 +878,7 @@ function onKey(k){
 }
 
 function bufHTML(text,sels,primary,mode){const cls=new Array(text.length).fill('');
-  sels.forEach((s,i)=>{if(mode==='insert'){cls[s.h]+=' ibar';return;}
+  sels.forEach((s,i)=>{if(mode==='insert'||s.pt){if(s.h<text.length)cls[s.h]+=mode==='insert'?' ibar':i===primary?' hbar':' hbar2';return;}
     const[lo,hi]=rng(s);for(let j=lo;j<=hi;j++)cls[j]+=' sel';cls[s.h]+=i===primary?' cur':' cur2';});
   let out='<div class="ln">';
   for(let i=0;i<text.length;i++){const c=text[i],k=cls[i].trim();

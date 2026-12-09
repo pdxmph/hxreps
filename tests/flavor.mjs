@@ -30,4 +30,19 @@ t('helCursor: point', () => assert.deepEqual(E.helCursor({ a: 3, h: 3, pt: true 
 t('helCursor: forward region', () => assert.deepEqual(E.helCursor({ a: 2, h: 5 }), { point: 6, mark: 2 }));
 t('helCursor: backward region', () => assert.deepEqual(E.helCursor({ a: 5, h: 2 }), { point: 2, mark: 6 }));
 t('helCursor: one-char region', () => assert.deepEqual(E.helCursor({ a: 4, h: 4 }), { point: 5, mark: 4 }));
+t('hel: keys Hel lacks are no-ops', () => { for (const k of ['Space', 'C-a', 'C-x', 'A-.', 'q', 'Q', 'A-d', 'C-c']) {
+  const S = E.newState('ab\n', [[1, 1]], 0, 'hel'); E.feed(S, k);
+  assert.equal(S.text, 'ab\n', k); assert.deepEqual(E.helView(S).cursors, [{ point: 1, mark: null }], k); } });
+const solvedCheck = (goalSrc, field, state) => { const d = E.buildFlav([{ name: 'A', drills: [{ id: 'g', task: 'g', start: 'ab', sol: 'd', [field]: goalSrc }] }], [], 'hel').all[0];
+  return E.isSolved(E.helFromCursors(state.text, state.cursors, 0), d); };
+t('hel isSolved: ghead one-char marker is the point before it', () => {
+  assert.ok(solvedCheck('a⟦b⟧c', 'ghead', { text: 'abc\n', cursors: [{ point: 1, mark: null }] }));
+  assert.ok(!solvedCheck('a⟦b⟧c', 'ghead', { text: 'abc\n', cursors: [{ point: 2, mark: null }] })); });
+t('hel isSolved: ghead ⟦⟧ is the gap', () => assert.ok(solvedCheck('ab⟦⟧c', 'ghead', { text: 'abc\n', cursors: [{ point: 2, mark: null }] })));
+t('hel isSolved: gsel region matches a region either way round', () => {
+  assert.ok(solvedCheck('a⟦bc⟧', 'gsel', { text: 'abc\n', cursors: [{ point: 3, mark: 1 }] }));
+  assert.ok(solvedCheck('a⟦bc⟧', 'gsel', { text: 'abc\n', cursors: [{ point: 1, mark: 3 }] }));
+  assert.ok(!solvedCheck('a⟦bc⟧', 'gsel', { text: 'abc\n', cursors: [{ point: 3, mark: null }] })); });
+t('hel isSolved: gsel point does not match a one-char region', () =>
+  assert.ok(!solvedCheck('a⟦b⟧c', 'gsel', { text: 'abc\n', cursors: [{ point: 2, mark: 1 }] })));
 console.log(process.exitCode ? 'failures' : `ok: ${n} checks`);
