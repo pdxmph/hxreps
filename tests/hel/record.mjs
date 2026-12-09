@@ -12,7 +12,7 @@ const EMACS = process.env.EMACS || '/Applications/Emacs.app/Contents/MacOS/Emacs
 const E = loadEngine();
 
 export function stepFor(E, text, sels, primary, keys, mode) {
-  const S = E.newState(text, sels, primary, 'hel');
+  const S = E.newState(text, sels.length ? sels : [[0, 0, true]], primary, 'hel');
   const order = [S.primary, ...S.sels.map((_, i) => i).filter(i => i !== S.primary)];
   return { text: S.text, cursors: order.map(i => E.helCursor(S.sels[i])), keys, mode };
 }

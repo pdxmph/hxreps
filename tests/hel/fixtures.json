@@ -1,42 +1,6 @@
 {
  "hel_version": "hel-20261116.626",
  "cases": {
-  "e c": {
-   "text": "Ship the final on Friday\n",
-   "cursors": [
-    {
-     "point": 14,
-     "mark": 9
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "w": {
-   "text": "Fix the very very long sentence\n",
-   "cursors": [
-    {
-     "point": 13,
-     "mark": 8
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "w d": {
-   "text": "Fix the very long sentence\n",
-   "cursors": [
-    {
-     "point": 8,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "d bare": {
    "text": "Markdown is plain text\n",
    "cursors": [
@@ -49,11 +13,11 @@
    "state": "normal",
    "error": null
   },
-  "D bare": {
-   "text": "Markkown is plain text\n",
+  "w d": {
+   "text": "Fix the very long sentence\n",
    "cursors": [
     {
-     "point": 5,
+     "point": 8,
      "mark": null
     }
    ],
@@ -73,12 +37,12 @@
    "state": "normal",
    "error": null
   },
-  "w w": {
-   "text": "Fix the very very long sentence\n",
+  "e c": {
+   "text": "Ship the final on Friday\n",
    "cursors": [
     {
-     "point": 18,
-     "mark": 13
+     "point": 14,
+     "mark": 9
     }
    ],
    "primary": 0,
@@ -97,11 +61,23 @@
    "state": "normal",
    "error": null
   },
-  "2w": {
+  "w w": {
    "text": "Fix the very very long sentence\n",
    "cursors": [
     {
      "point": 18,
+     "mark": 13
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "w": {
+   "text": "Fix the very very long sentence\n",
+   "cursors": [
+    {
+     "point": 13,
      "mark": 8
     }
    ],
@@ -109,16 +85,28 @@
    "state": "normal",
    "error": null
   },
-  "v 2w": {
-   "text": "Fix the very very long sentence\n",
+  "D bare": {
+   "text": "Markkown is plain text\n",
    "cursors": [
     {
-     "point": 18,
-     "mark": 8
+     "point": 5,
+     "mark": null
     }
    ],
    "primary": 0,
-   "state": "extend",
+   "state": "normal",
+   "error": null
+  },
+  "e": {
+   "text": "one two-three  four\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
    "error": null
   },
   "w punct": {
@@ -145,12 +133,12 @@
    "state": "normal",
    "error": null
   },
-  "e": {
-   "text": "one two-three  four\n",
+  "e mid": {
+   "text": "one two\n",
    "cursors": [
     {
      "point": 3,
-     "mark": 0
+     "mark": 1
     }
    ],
    "primary": 0,
@@ -169,18 +157,6 @@
    "state": "normal",
    "error": null
   },
-  "e mid": {
-   "text": "one two\n",
-   "cursors": [
-    {
-     "point": 3,
-     "mark": 1
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "e e": {
    "text": "one two-three  four\n",
    "cursors": [
@@ -193,11 +169,23 @@
    "state": "normal",
    "error": null
   },
-  "b from region": {
-   "text": "one two three\n",
+  "v 2w": {
+   "text": "Fix the very very long sentence\n",
    "cursors": [
     {
-     "point": 4,
+     "point": 18,
+     "mark": 8
+    }
+   ],
+   "primary": 0,
+   "state": "extend",
+   "error": null
+  },
+  "2w": {
+   "text": "Fix the very very long sentence\n",
+   "cursors": [
+    {
+     "point": 18,
      "mark": 8
     }
    ],
@@ -217,6 +205,18 @@
    "state": "normal",
    "error": null
   },
+  "E": {
+   "text": "one two-three  four\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "W": {
    "text": "one two-three  four\n",
    "cursors": [
@@ -229,11 +229,11 @@
    "state": "normal",
    "error": null
   },
-  "w from region": {
-   "text": "one two three four\n",
+  "b b": {
+   "text": "one two three\n",
    "cursors": [
     {
-     "point": 14,
+     "point": 4,
      "mark": 8
     }
    ],
@@ -241,11 +241,35 @@
    "state": "normal",
    "error": null
   },
-  "b b": {
+  "B": {
+   "text": "one two-three\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": 11
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "b from region": {
    "text": "one two three\n",
    "cursors": [
     {
      "point": 4,
+     "mark": 8
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "w from region": {
+   "text": "one two three four\n",
+   "cursors": [
+    {
+     "point": 14,
      "mark": 8
     }
    ],
@@ -265,35 +289,11 @@
    "state": "normal",
    "error": null
   },
-  "B": {
-   "text": "one two-three\n",
-   "cursors": [
-    {
-     "point": 4,
-     "mark": 11
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "E": {
-   "text": "one two-three  four\n",
+  "l": {
+   "text": "abcd\n",
    "cursors": [
     {
      "point": 3,
-     "mark": 0
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "l from region": {
-   "text": "abcde\n",
-   "cursors": [
-    {
-     "point": 4,
      "mark": null
     }
    ],
@@ -313,23 +313,11 @@
    "state": "normal",
    "error": null
   },
-  "h": {
-   "text": "abcd\n",
+  "l from region": {
+   "text": "abcde\n",
    "cursors": [
     {
-     "point": 1,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "k": {
-   "text": "ab\ncdef\n",
-   "cursors": [
-    {
-     "point": 2,
+     "point": 4,
      "mark": null
     }
    ],
@@ -349,11 +337,11 @@
    "state": "normal",
    "error": null
   },
-  "l": {
+  "h": {
    "text": "abcd\n",
    "cursors": [
     {
-     "point": 3,
+     "point": 1,
      "mark": null
     }
    ],
@@ -373,11 +361,11 @@
    "state": "normal",
    "error": null
   },
-  "j short": {
-   "text": "abcd\nef\nghij\n",
+  "k": {
+   "text": "ab\ncdef\n",
    "cursors": [
     {
-     "point": 11,
+     "point": 2,
      "mark": null
     }
    ],
@@ -385,35 +373,11 @@
    "state": "normal",
    "error": null
   },
-  "f": {
-   "text": "the build passed\n",
+  "j short": {
+   "text": "abcd\nef\nghij\n",
    "cursors": [
     {
-     "point": 4,
-     "mark": 0
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "t": {
-   "text": "Done. Next\n",
-   "cursors": [
-    {
-     "point": 4,
-     "mark": 0
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "f d": {
-   "text": "build passed\n",
-   "cursors": [
-    {
-     "point": 0,
+     "point": 11,
      "mark": null
     }
    ],
@@ -433,11 +397,23 @@
    "state": "normal",
    "error": null
   },
-  "2f": {
-   "text": "a-b-c-d\n",
+  "t": {
+   "text": "Done. Next\n",
    "cursors": [
     {
-     "point": 2,
+     "point": 4,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "f": {
+   "text": "the build passed\n",
+   "cursors": [
+    {
+     "point": 4,
      "mark": 0
     }
    ],
@@ -457,16 +433,16 @@
    "state": "normal",
    "error": null
   },
-  "v": {
-   "text": "abcd\n",
+  "f d": {
+   "text": "build passed\n",
    "cursors": [
     {
-     "point": 2,
-     "mark": 2
+     "point": 0,
+     "mark": null
     }
    ],
    "primary": 0,
-   "state": "extend",
+   "state": "normal",
    "error": null
   },
   "T": {
@@ -481,24 +457,24 @@
    "state": "normal",
    "error": null
   },
-  "; back": {
-   "text": "one two three\n",
+  "v": {
+   "text": "abcd\n",
    "cursors": [
     {
-     "point": 8,
-     "mark": null
+     "point": 2,
+     "mark": 2
     }
    ],
    "primary": 0,
-   "state": "normal",
+   "state": "extend",
    "error": null
   },
-  "v Esc Esc": {
-   "text": "abcdef\n",
+  "2f": {
+   "text": "a-b-c-d\n",
    "cursors": [
     {
-     "point": 3,
-     "mark": null
+     "point": 2,
+     "mark": 0
     }
    ],
    "primary": 0,
@@ -517,18 +493,6 @@
    "state": "extend",
    "error": null
   },
-  "v l l v": {
-   "text": "abcdef\n",
-   "cursors": [
-    {
-     "point": 4,
-     "mark": 2
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "v Esc": {
    "text": "abcdef\n",
    "cursors": [
@@ -541,7 +505,7 @@
    "state": "normal",
    "error": null
   },
-  "Esc region": {
+  ";": {
    "text": "one two three\n",
    "cursors": [
     {
@@ -553,7 +517,31 @@
    "state": "normal",
    "error": null
   },
-  ";": {
+  "v l l v": {
+   "text": "abcdef\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": 2
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "v Esc Esc": {
+   "text": "abcdef\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "; back": {
    "text": "one two three\n",
    "cursors": [
     {
@@ -577,12 +565,12 @@
    "state": "normal",
    "error": null
   },
-  "x": {
-   "text": "a\nbb\nc\n",
+  "Esc region": {
+   "text": "one two three\n",
    "cursors": [
     {
-     "point": 2,
-     "mark": 5
+     "point": 8,
+     "mark": null
     }
    ],
    "primary": 0,
@@ -601,36 +589,12 @@
    "state": "normal",
    "error": null
   },
-  "%": {
-   "text": "ab\ncd\n",
-   "cursors": [
-    {
-     "point": 0,
-     "mark": 6
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "x x": {
    "text": "a\nbb\nc\nd\n",
    "cursors": [
     {
      "point": 7,
      "mark": 2
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "x X": {
-   "text": "a\nb\nc\nd\n",
-   "cursors": [
-    {
-     "point": 2,
-     "mark": 4
     }
    ],
    "primary": 0,
@@ -649,12 +613,24 @@
    "state": "normal",
    "error": null
   },
-  "d region": {
-   "text": "one three\n",
+  "%": {
+   "text": "ab\ncd\n",
    "cursors": [
     {
-     "point": 4,
-     "mark": null
+     "point": 0,
+     "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "x": {
+   "text": "a\nbb\nc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 5
     }
    ],
    "primary": 0,
@@ -667,6 +643,66 @@
     {
      "point": 2,
      "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "x X": {
+   "text": "a\nb\nc\nd\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "d region": {
+   "text": "one three\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "3d": {
+   "text": "abcg\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "c bare": {
+   "text": "aXcd\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "c region": {
+   "text": "one Z three\n",
+   "cursors": [
+    {
+     "point": 5,
+     "mark": 4
     }
    ],
    "primary": 0,
@@ -697,60 +733,12 @@
    "state": "normal",
    "error": null
   },
-  "c bare": {
-   "text": "aXcd\n",
-   "cursors": [
-    {
-     "point": 2,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "c lines": {
    "text": "a\nZ\nc\n",
    "cursors": [
     {
      "point": 3,
      "mark": 2
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "3d": {
-   "text": "abcg\n",
-   "cursors": [
-    {
-     "point": 3,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "y P": {
-   "text": "one two two three\n",
-   "cursors": [
-    {
-     "point": 8,
-     "mark": 4
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "c region": {
-   "text": "one Z three\n",
-   "cursors": [
-    {
-     "point": 5,
-     "mark": 4
     }
    ],
    "primary": 0,
@@ -769,12 +757,12 @@
    "state": "normal",
    "error": null
   },
-  "x d p": {
-   "text": "aabb\ncc\n",
+  "y P": {
+   "text": "one two two three\n",
    "cursors": [
     {
-     "point": 2,
-     "mark": 0
+     "point": 8,
+     "mark": 4
     }
    ],
    "primary": 0,
@@ -793,12 +781,24 @@
    "state": "normal",
    "error": null
   },
-  "R": {
-   "text": "one two twofour\n",
+  "x d p": {
+   "text": "aabb\ncc\n",
    "cursors": [
     {
-     "point": 11,
-     "mark": 8
+     "point": 2,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "x d k P": {
+   "text": "bbaa\ncc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 0
     }
    ],
    "primary": 0,
@@ -811,6 +811,18 @@
     {
      "point": 13,
      "mark": 9
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "R": {
+   "text": "one two twofour\n",
+   "cursors": [
+    {
+     "point": 11,
+     "mark": 8
     }
    ],
    "primary": 0,
@@ -853,12 +865,12 @@
    "state": "normal",
    "error": null
   },
-  "x d k P": {
-   "text": "bbaa\ncc\n",
+  "a": {
+   "text": "one twoX three\n",
    "cursors": [
     {
-     "point": 2,
-     "mark": 0
+     "point": 8,
+     "mark": 4
     }
    ],
    "primary": 0,
@@ -889,30 +901,6 @@
    "state": "normal",
    "error": null
   },
-  "a": {
-   "text": "one twoX three\n",
-   "cursors": [
-    {
-     "point": 8,
-     "mark": 4
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "I": {
-   "text": "  Xone two\nthree\n",
-   "cursors": [
-    {
-     "point": 3,
-     "mark": 2
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "a bare": {
    "text": "abXcd\n",
    "cursors": [
@@ -925,12 +913,12 @@
    "state": "normal",
    "error": null
   },
-  "O": {
-   "text": "one\nX\n  two three\n",
+  "I": {
+   "text": "  Xone two\nthree\n",
    "cursors": [
     {
-     "point": 5,
-     "mark": 4
+     "point": 3,
+     "mark": 2
     }
    ],
    "primary": 0,
@@ -961,23 +949,11 @@
    "state": "normal",
    "error": null
   },
-  "insert words": {
-   "text": "ab x y\nz\n",
+  "O": {
+   "text": "one\nX\n  two three\n",
    "cursors": [
     {
-     "point": 8,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "u": {
-   "text": "one two three\n",
-   "cursors": [
-    {
-     "point": 8,
+     "point": 5,
      "mark": 4
     }
    ],
@@ -985,11 +961,11 @@
    "state": "normal",
    "error": null
   },
-  "u insert": {
-   "text": "- milk\n- eggs x\n",
+  "insert words": {
+   "text": "ab x y\nz\n",
    "cursors": [
     {
-     "point": 15,
+     "point": 8,
      "mark": null
     }
    ],
@@ -1009,12 +985,36 @@
    "state": "normal",
    "error": null
   },
+  "u": {
+   "text": "one two three\n",
+   "cursors": [
+    {
+     "point": 8,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "u U": {
    "text": "one three\n",
    "cursors": [
     {
      "point": 4,
      "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "u insert": {
+   "text": "- milk\n- eggs x\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": null
     }
    ],
    "primary": 0,
@@ -1093,18 +1093,6 @@
    "state": "normal",
    "error": null
   },
-  "t miss": {
-   "text": "abc\n",
-   "cursors": [
-    {
-     "point": 1,
-     "mark": 0
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "a lines": {
    "text": "a\nbX\nc\n",
    "cursors": [
@@ -1129,6 +1117,18 @@
    "state": "normal",
    "error": null
   },
+  "f case": {
+   "text": "ab Dc\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "f miss": {
    "text": "abc\n",
    "cursors": [
@@ -1141,12 +1141,24 @@
    "state": "normal",
    "error": null
   },
-  "f case": {
-   "text": "ab Dc\n",
+  "t miss": {
+   "text": "abc\n",
    "cursors": [
     {
-     "point": 4,
+     "point": 1,
      "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "j k": {
+   "text": "abcd\nef\nghij\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
     }
    ],
    "primary": 0,
@@ -1177,12 +1189,12 @@
    "state": "extend",
    "error": null
   },
-  "u o": {
-   "text": "- eggs\n\n",
+  "w underscore": {
+   "text": "a_b c\n",
    "cursors": [
     {
-     "point": 7,
-     "mark": null
+     "point": 1,
+     "mark": 0
     }
    ],
    "primary": 0,
@@ -1201,23 +1213,23 @@
    "state": "normal",
    "error": null
   },
-  "u twice d": {
-   "text": "abcdef\n",
+  "u o": {
+   "text": "- eggs\n\n",
    "cursors": [
     {
-     "point": 6,
-     "mark": 0
+     "point": 7,
+     "mark": null
     }
    ],
    "primary": 0,
    "state": "normal",
    "error": null
   },
-  "w underscore": {
-   "text": "a_b c\n",
+  "u twice d": {
+   "text": "abcdef\n",
    "cursors": [
     {
-     "point": 1,
+     "point": 6,
      "mark": 0
     }
    ],
@@ -1237,71 +1249,11 @@
    "state": "normal",
    "error": "(user-error \"No undone changes to redo\")"
   },
-  "j k": {
-   "text": "abcd\nef\nghij\n",
-   "cursors": [
-    {
-     "point": 3,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "c u": {
    "text": "one  three\n",
    "cursors": [
     {
      "point": 4,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:vwwd": {
-   "text": "This is simple\n",
-   "cursors": [
-    {
-     "point": 8,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "d d": {
-   "text": "one four\n",
-   "cursors": [
-    {
-     "point": 4,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:semi": {
-   "text": "Remember to call back\n",
-   "cursors": [
-    {
-     "point": 21,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:wd": {
-   "text": "Fix the very long sentence\n",
-   "cursors": [
-    {
-     "point": 8,
      "mark": null
     }
    ],
@@ -1321,6 +1273,1210 @@
    "state": "normal",
    "error": null
   },
+  "d d": {
+   "text": "one four\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ge": {
+   "text": "ab\ncd\nef\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gg": {
+   "text": "ab\ncd\nef\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "G": {
+   "text": "ab\ncd\nef\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "2G": {
+   "text": "ab\ncd\nef\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "3gg": {
+   "text": "ab\ncd\nef\ngh\nij\nkl\nmn\nop\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gh": {
+   "text": "ab cde\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gl": {
+   "text": "ab cde\nf\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": 1
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gs": {
+   "text": "  ab cd\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gl d": {
+   "text": "Call the vendor\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "v gl d": {
+   "text": "Call the vendor\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gl j": {
+   "text": "abcd\nefghij\nk\n",
+   "cursors": [
+    {
+     "point": 11,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gh region": {
+   "text": "ab cd e\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gc line": {
+   "text": "# a\n# b\nc\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": 8
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gc uncomment": {
+   "text": "a\nb\nc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mw": {
+   "text": "one two three\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mW": {
+   "text": "one two-x three\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "gc 2 lines": {
+   "text": "# a\n# b\nc\n",
+   "cursors": [
+    {
+     "point": 8,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "miw": {
+   "text": "one two three\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "maw": {
+   "text": "one two three\n",
+   "cursors": [
+    {
+     "point": 8,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mip": {
+   "text": "a\n\nbc\nde\n\nf\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mp": {
+   "text": "a\n\nbc\nde\n\nf\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "2mip": {
+   "text": "a\n\nb\n\nc\n",
+   "cursors": [
+    {
+     "point": 5,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "map": {
+   "text": "a\n\nbc\nde\n\nf\n",
+   "cursors": [
+    {
+     "point": 10,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi(": {
+   "text": "see (the old) docs\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "m2ip": {
+   "text": "a\n\nb\n\nc\n",
+   "cursors": [
+    {
+     "point": 5,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ma(": {
+   "text": "see (the old) docs\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi[": {
+   "text": "See [the old docs](x) first\n",
+   "cursors": [
+    {
+     "point": 17,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "m(": {
+   "text": "see (the old) docs\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi\"": {
+   "text": "name: \"web app\"\n",
+   "cursors": [
+    {
+     "point": 14,
+     "mark": 7
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ma\"": {
+   "text": "name: \"web app\"\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi'": {
+   "text": "x 'abc' y\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi`": {
+   "text": "x `abc` y\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "m\"": {
+   "text": "name: \"web app\"\n",
+   "cursors": [
+    {
+     "point": 14,
+     "mark": 7
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi*": {
+   "text": "An *emphasis* word\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ma*": {
+   "text": "An *emphasis* word\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mi_": {
+   "text": "An _emphasis_ word\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "m.": {
+   "text": "One. Two three. Four.\n",
+   "cursors": [
+    {
+     "point": 21,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mm on": {
+   "text": "f(a, b)\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mm close": {
+   "text": "f(a, b)\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mm": {
+   "text": "f(a, b)\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ms* ms*": {
+   "text": "An **emphasis** word\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ms*": {
+   "text": "An *emphasis* word\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ms(": {
+   "text": "An ( emphasis ) word\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ms)": {
+   "text": "An (emphasis) word\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "ms`": {
+   "text": "use `git log` here\n",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": 5
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "md(": {
+   "text": "fab\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "md*": {
+   "text": "Not that bold\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mr": {
+   "text": "An _underscored_ word\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "/": {
+   "text": "one\nSetup two\nsetup\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "mr bare": {
+   "text": "x 'ab' y\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "/ n": {
+   "text": "a x b x c x\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "/ N": {
+   "text": "a x b x c x\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": 2
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "?": {
+   "text": "a x b x c x\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": 6
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "* n": {
+   "text": "the cat and the cat\n",
+   "cursors": [
+    {
+     "point": 19,
+     "mark": 16
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "A-*": {
+   "text": "cat cat concat cat\n",
+   "cursors": [
+    {
+     "point": 14,
+     "mark": 11
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "* bounds": {
+   "text": "cat cat concat cat\n",
+   "cursors": [
+    {
+     "point": 18,
+     "mark": 15
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "/ case": {
+   "text": "a Foo b foo\n",
+   "cursors": [
+    {
+     "point": 5,
+     "mark": 2
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "C type": {
+   "text": "- apples\n- pears\n- plums\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": null
+    },
+    {
+     "point": 11,
+     "mark": null
+    },
+    {
+     "point": 19,
+     "mark": null
+    }
+   ],
+   "primary": 2,
+   "state": "normal",
+   "error": null
+  },
+  "C": {
+   "text": "apples\npears\nplums\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    },
+    {
+     "point": 7,
+     "mark": null
+    },
+    {
+     "point": 13,
+     "mark": null
+    }
+   ],
+   "primary": 2,
+   "state": "normal",
+   "error": null
+  },
+  "C short": {
+   "text": "abcd\nef\nghij\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    },
+    {
+     "point": 11,
+     "mark": null
+    }
+   ],
+   "primary": 1,
+   "state": "normal",
+   "error": null
+  },
+  "A-c": {
+   "text": "apples\npears\nplums\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": null
+    },
+    {
+     "point": 13,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "C region": {
+   "text": "abc\ndef\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 0
+    },
+    {
+     "point": 6,
+     "mark": 4
+    }
+   ],
+   "primary": 1,
+   "state": "normal",
+   "error": null
+  },
+  "%s": {
+   "text": "The draft.\nSend the draft.\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": 4
+    },
+    {
+     "point": 25,
+     "mark": 20
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "comma": {
+   "text": "a\nb\nc\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "%s c": {
+   "text": "The report.\nSend the report.\n",
+   "cursors": [
+    {
+     "point": 10,
+     "mark": 4
+    },
+    {
+     "point": 27,
+     "mark": 21
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "S": {
+   "text": "a,b,c\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": 0
+    },
+    {
+     "point": 3,
+     "mark": 2
+    },
+    {
+     "point": 6,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "A-s": {
+   "text": "a\nb\nc\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": 0
+    },
+    {
+     "point": 3,
+     "mark": 2
+    },
+    {
+     "point": 5,
+     "mark": 4
+    }
+   ],
+   "primary": 2,
+   "state": "normal",
+   "error": null
+  },
+  "A-s ms": {
+   "text": "`a`\n`b`\n`c`\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 1
+    },
+    {
+     "point": 6,
+     "mark": 5
+    },
+    {
+     "point": 10,
+     "mark": 9
+    }
+   ],
+   "primary": 2,
+   "state": "normal",
+   "error": null
+  },
+  "K": {
+   "text": "one\ntwo\nthree\n",
+   "cursors": [
+    {
+     "point": 7,
+     "mark": 4
+    },
+    {
+     "point": 13,
+     "mark": 8
+    }
+   ],
+   "primary": 1,
+   "state": "normal",
+   "error": null
+  },
+  "A-K": {
+   "text": "one\ntwo\nthree\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "% s x d": {
+   "text": "b\nd\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    },
+    {
+     "point": 2,
+     "mark": 2
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "C i [": {
+   "text": "- a\n- b\n[ ] - c\n[ ] ",
+   "cursors": [
+    {
+     "point": 12,
+     "mark": null
+    },
+    {
+     "point": 20,
+     "mark": null
+    }
+   ],
+   "primary": 1,
+   "state": "normal",
+   "error": null
+  },
+  "_": {
+   "text": "a  b  c\n",
+   "cursors": [
+    {
+     "point": 4,
+     "mark": 3
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "J": {
+   "text": "a\nb c\nd\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "J J": {
+   "text": "a b c\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "J region": {
+   "text": "a b c\nd\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  ">": {
+   "text": " a\nb\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "> region": {
+   "text": " a\n b\nc\n",
+   "cursors": [
+    {
+     "point": 6,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "< 2": {
+   "text": " a\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "<": {
+   "text": "   a\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "C >": {
+   "text": " a\n b\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    },
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 1,
+   "state": "normal",
+   "error": null
+  },
+  "`": {
+   "text": "abC\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "A-`": {
+   "text": "ABc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "` bare": {
+   "text": "aBC\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "~": {
+   "text": "Abc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": 0
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "~ bare": {
+   "text": "ABc\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "3`": {
+   "text": "abcD\n",
+   "cursors": [
+    {
+     "point": 0,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "v gl A-`": {
+   "text": "see URGENT NOW\n",
+   "cursors": [
+    {
+     "point": 14,
+     "mark": 4
+    }
+   ],
+   "primary": 0,
+   "state": "extend",
+   "error": null
+  },
+  "[ Space": {
+   "text": "\nab\nc\n",
+   "cursors": [
+    {
+     "point": 2,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "] Space": {
+   "text": "ab\n\nc\n",
+   "cursors": [
+    {
+     "point": 1,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "m i p y p": {
+   "text": "- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x\n",
+   "cursors": [
+    {
+     "point": 46,
+     "mark": 23
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:wd": {
+   "text": "Fix the very long sentence\n",
+   "cursors": [
+    {
+     "point": 8,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:d": {
+   "text": "Markdown is plain text\n",
+   "cursors": [
+    {
+     "point": 3,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "drill:ec": {
    "text": "Ship the final on Friday\n",
    "cursors": [
@@ -1333,11 +2489,23 @@
    "state": "normal",
    "error": null
   },
-  "drill:d": {
-   "text": "Markdown is plain text\n",
+  "drill:vwwd": {
+   "text": "This is simple\n",
    "cursors": [
     {
-     "point": 3,
+     "point": 8,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:semi": {
+   "text": "Remember to call back\n",
+   "cursors": [
+    {
+     "point": 21,
      "mark": null
     }
    ],
@@ -1369,30 +2537,6 @@
    "state": "normal",
    "error": null
   },
-  "drill:xxxd": {
-   "text": "keep\nkeep too\n",
-   "cursors": [
-    {
-     "point": 5,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:xd": {
-   "text": "- apples\n- pears\n",
-   "cursors": [
-    {
-     "point": 9,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "drill:i": {
    "text": "a very good idea\n",
    "cursors": [
@@ -1417,18 +2561,6 @@
    "state": "normal",
    "error": null
   },
-  "drill:xyp": {
-   "text": "- [ ] weekly review\n- [ ] weekly review\n- [ ] inbox zero\n",
-   "cursors": [
-    {
-     "point": 20,
-     "mark": 40
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "drill:uU": {
    "text": "## RELEASE NOTES\n",
    "cursors": [
@@ -1439,6 +2571,42 @@
    ],
    "primary": 0,
    "state": "extend",
+   "error": null
+  },
+  "drill:xd": {
+   "text": "- apples\n- pears\n",
+   "cursors": [
+    {
+     "point": 9,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:xxxd": {
+   "text": "keep\nkeep too\n",
+   "cursors": [
+    {
+     "point": 5,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:xyp": {
+   "text": "- [ ] weekly review\n- [ ] weekly review\n- [ ] inbox zero\n",
+   "cursors": [
+    {
+     "point": 20,
+     "mark": 40
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
    "error": null
   },
   "drill:xdp": {
@@ -1489,6 +2657,18 @@
    "state": "normal",
    "error": null
   },
+  "drill:vgld": {
+   "text": "Call the vendor\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "drill:ge": {
    "text": "# Notes\nfirst\nsecond\nlast\n",
    "cursors": [
@@ -1507,18 +2687,6 @@
     {
      "point": 18,
      "mark": 9
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:vgld": {
-   "text": "Call the vendor\n",
-   "cursors": [
-    {
-     "point": 15,
-     "mark": null
     }
    ],
    "primary": 0,
@@ -1561,6 +2729,18 @@
    "state": "normal",
    "error": null
   },
+  "drill:linkurl": {
+   "text": "See [docs](/new) now\n",
+   "cursors": [
+    {
+     "point": 15,
+     "mark": 11
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
   "drill:mr": {
    "text": "An *underscored* word\n",
    "cursors": [
@@ -1573,12 +2753,12 @@
    "state": "normal",
    "error": null
   },
-  "drill:linkurl": {
-   "text": "See [docs](/new) now\n",
+  "drill:md": {
+   "text": "Not that bold\n",
    "cursors": [
     {
-     "point": 15,
-     "mark": 11
+     "point": 4,
+     "mark": null
     }
    ],
    "primary": 0,
@@ -1599,18 +2779,6 @@
   },
   "drill:t.": {
    "text": "Done.\n",
-   "cursors": [
-    {
-     "point": 4,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "drill:md": {
-   "text": "Not that bold\n",
    "cursors": [
     {
      "point": 4,
@@ -1861,24 +3029,24 @@
    "state": "normal",
    "error": null
   },
-  "drill:dupblock": {
-   "text": "- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x\n",
-   "cursors": [
-    {
-     "point": 46,
-     "mark": 23
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
   "drill:incr": {
    "text": "replicas: 2\n",
    "cursors": [
     {
      "point": 0,
      "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "drill:dupblock": {
+   "text": "- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x\n",
+   "cursors": [
+    {
+     "point": 46,
+     "mark": 23
     }
    ],
    "primary": 0,
@@ -2010,6 +3178,66 @@
    "cursors": [
     {
      "point": 16,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "tut:3:0": {
+   "text": "- milk\n- eggs\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "insert",
+   "error": null
+  },
+  "tut:3:1": {
+   "text": "- milk\n- eggs x2\n",
+   "cursors": [
+    {
+     "point": 16,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "tut:3:2": {
+   "text": "- milk\n- eggs\n",
+   "cursors": [
+    {
+     "point": 13,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "normal",
+   "error": null
+  },
+  "tut:3:3": {
+   "text": "- milk\n- eggs\n\n",
+   "cursors": [
+    {
+     "point": 14,
+     "mark": null
+    }
+   ],
+   "primary": 0,
+   "state": "insert",
+   "error": null
+  },
+  "tut:3:4": {
+   "text": "- milk\n- eggs\n- tea\n",
+   "cursors": [
+    {
+     "point": 19,
      "mark": null
     }
    ],
@@ -2215,66 +3443,6 @@
     {
      "point": 55,
      "mark": 49
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "tut:3:0": {
-   "text": "- milk\n- eggs\n",
-   "cursors": [
-    {
-     "point": 13,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "insert",
-   "error": null
-  },
-  "tut:3:1": {
-   "text": "- milk\n- eggs x2\n",
-   "cursors": [
-    {
-     "point": 16,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "tut:3:2": {
-   "text": "- milk\n- eggs\n",
-   "cursors": [
-    {
-     "point": 13,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "normal",
-   "error": null
-  },
-  "tut:3:3": {
-   "text": "- milk\n- eggs\n\n",
-   "cursors": [
-    {
-     "point": 14,
-     "mark": null
-    }
-   ],
-   "primary": 0,
-   "state": "insert",
-   "error": null
-  },
-  "tut:3:4": {
-   "text": "- milk\n- eggs\n- tea\n",
-   "cursors": [
-    {
-     "point": 19,
-     "mark": null
     }
    ],
    "primary": 0,

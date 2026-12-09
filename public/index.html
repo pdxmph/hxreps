@@ -721,15 +721,15 @@ function helInsert(S,k){
     const at=c.p;hEdit(S,at,at,str);c.p=at+str.length;}
   hCommit(S);helSync(S);}
 function helPending(S,k){const p=S.pending,n=S.pcount;S.pending=null;
-  if(k==='Esc')return;const ch=k==='Space'?' ':k==='Enter'?'\n':k;if(ch.length!==1)return;
+  if(k==='Esc'){S.count='';return;}const ch=k==='Space'?' ':k==='Enter'?'\n':k;if(ch.length!==1)return;
   if('ftFT'.includes(p))return hFind(S,ch,p);
   if(p==='r'){for(const c of S.hc){const t=S.text;
       if(hReg(c)){const b=hBeg(c),e=hEnd(c);hEdit(S,b,e,t.slice(b,e).replace(/[^\n]/g,ch));}
       else{const b=Math.max(0,c.p-n),save=c.p;hEdit(S,b,c.p,ch.repeat(c.p-b));c.p=save;}}return;}
   if(p==='R'){for(const c of S.hc){const e=Math.min(S.text.length,c.p+n),save=c.p;hEdit(S,c.p,e,ch.repeat(e-c.p));c.p=save;}return;}
-}
+  helPrefix(S,p,k,ch,n,S.phad);}
 function feedHel(S,k){S.keys++;
-  if(S.prompt)return;
+  if(S.prompt){helPrompt(S,k);hCommit(S);helSync(S);return;}
   if(S.mode==='insert'){helInsert(S,k);return;}
   if(S.pending!==null){S.pre=hSnapOf(S);S.prePushed=false;helPending(S,k);hCommit(S);helSync(S);return;}
   if(/^[1-9]$/.test(k)||(k==='0'&&S.count)){S.count+=k;return;}
@@ -758,7 +758,7 @@ function feedHel(S,k){S.keys++;
     case'A-;':each(c=>{if(hReg(c)){const x=c.p;c.p=c.m;c.m=x;}});break;
     case'%':S.hc=[{p:0,m:N}];S.hp=0;break;
     case'x':case'X':each(c=>hExpandLine(S.text,c,k==='x'?n:-n));helMerge(S);break;
-    case'd':case'D':{const strs=[];S.hc.forEach(c=>{if(hReg(c)){const b=hBeg(c),e=hEnd(c);strs.push(S.text.slice(b,e));hEdit(S,b,e,'');c.p=b;c.m=null;}
+    case'd':case'D':{const strs=[];const prim0=S.hc[S.hp];S.hc.forEach(c=>{if(hReg(c)){const b=hBeg(c),e=hEnd(c);strs.push(S.text.slice(b,e));hEdit(S,b,e,'');c.p=b;c.m=c===prim0?null:b;}
         else if(k==='d'){const b=Math.max(0,c.p-n);hEdit(S,b,c.p,'');}else hEdit(S,c.p,Math.min(S.text.length,c.p+n),'');});
       if(k==='d')hKill(S,strs);S.ext=false;helMerge(S);break;}
     case'y':if(hReg(S.hc[S.hp])){hKill(S,S.hc.filter(hReg).map(c=>S.text.slice(hBeg(c),hEnd(c))));S.ext=false;}break;
@@ -778,10 +778,148 @@ function feedHel(S,k){S.keys++;
         else{if(hReg(c))hEnsure(c,-1);const ls=hBol(t2,c.p);hEdit(S,ls,ls,'\n');const ind=hPrevIndent(S.text,ls);hEdit(S,ls,ls,ind);c.p=ls+ind.length;}
         c.m=c.p;});
       hEnterInsert(S,was);break;}
+    case'g':case'm':case'[':case']':S.pending=k;S.pcount=n;S.phad=had;break;
+    case'G':{S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!ext)c.m=null;c.p=had?hFwdLine(t,0,n-1):N;break;}
+    case'/':case'?':case's':case'S':S.prompt={kind:k,buf:''};break;
+    case'K':case'A-K':if(S.hc.length>1)S.prompt={kind:k,buf:''};break;
+    case'n':case'N':hSearch(S,k==='n'?1:-1);break;
+    case'*':case'A-*':hStar(S,k==='*');break;
+    case'C':case'A-c':hCopyDown(S,k==='C'?1:-1,n);break;
+    case',':if(S.hc.length>1){S.hc=[S.hc[S.hp]];S.hp=0;}break;
+    case'A-s':hSplitLines(S);break;
+    case'_':hTrim(S);break;
+    case'J':hJoin(S);break;
+    case'>':case'<':hIndent(S,k==='>'?1:-1,n);break;
+    case'`':hCase(S,x=>x.toLowerCase(),n);break;
+    case'A-`':hCase(S,x=>x.toUpperCase(),n);break;
+    case'~':hCase(S,hInvert,n,'one');break;
     case'u':if(S.hund.length){S.hred.push(hSnapOf(S));hRestore(S,S.hund.pop());S.ext=false;}S.pre=null;break;
     case'U':if(S.hred.length){S.hund.push(hSnapOf(S));hRestore(S,S.hred.pop());each(c=>{if(c.m===null)c.m=c.p;});}S.pre=null;break;
   }
   hCommit(S);helSync(S);}
+// --- Hel: things for m (mark), surround, search and multiple cursors ---
+const HOPEN='([{',HCLOSE=')]}';
+function hRunAt(t,p,big){ // bounds of the word (or punctuation run, or WORD) at the point
+  const cls=c=>c===undefined||HNL(c)||HWS(c)?null:big?'W':HW(c)?'w':'p';
+  let k=cls(t[p]);if(!k){k=cls(t[p-1]);if(!k)return null;}
+  let b=p,e=p;while(b>0&&cls(t[b-1])===k)b--;while(e<t.length&&cls(t[e])===k)e++;return[b,e];}
+const hBlank=(t,ls)=>/^[ \t]*$/.test(t.slice(ls,hEol(t,ls)));
+function hParaAt(t,p){let ls=hBol(t,p);const blank=hBlank(t,ls);let b=ls;
+  while(b>0){const pl=hBol(t,b-1);if(hBlank(t,pl)!==blank)break;b=pl;}
+  let e=hNextBol(t,ls);while(e<t.length&&hBlank(t,e)===blank)e=hNextBol(t,e);return[b,e,blank];}
+function hParaInner(t,p,n){const[b,e0]=hParaAt(t,p);let e=e0;for(let i=1;i<n&&e<t.length;i++){if(hParaAt(t,e)[2])e=hParaAt(t,e)[1];if(e<t.length)e=hParaAt(t,e)[1];}return[b,e];}
+function hPairAt(t,p,ch){ // inner bounds [b,e) of the pair around p; null if none
+  const oi=HOPEN.indexOf(ch),ci=HCLOSE.indexOf(ch),i=oi>=0?oi:ci;
+  if(i>=0){const op=HOPEN[i],cl=HCLOSE[i];let d=0,o=-1;for(let j=p-1;j>=0;j--){if(t[j]===cl)d++;else if(t[j]===op){if(d===0){o=j;break;}d--;}}
+    if(o<0)return null;d=0;for(let j=o+1;j<t.length;j++){if(t[j]===op)d++;else if(t[j]===cl){if(d===0)return[o+1,j];d--;}}return null;}
+  if(ch==='<'||ch==='>'){const o=t.lastIndexOf('<',p-1),c=t.indexOf('>',p);return o<0||c<0?null:[o+1,c];}
+  const ls=hBol(t,p),le=hEol(t,p),o=t.lastIndexOf(ch,p-1),c=t.indexOf(ch,p);
+  if(o<ls||c<0||c>=le)return null;return[o+1,c];}
+function hMarkThing(S,c,kind,obj,n){const t=S.text;let r=null;
+  if(obj==='w'||obj==='W'){r=hRunAt(t,c.p,obj==='W');if(r&&kind==='a'){let e=r[1];while(HWS(t[e]))e++;if(e>r[1])r=[r[0],e];else{let b=r[0];while(b>0&&HWS(t[b-1]))b--;r=[b,r[1]];}}}
+  else if(obj==='p'){r=hParaInner(t,c.p,n);if(kind==='a'){let e=r[1];while(e<t.length&&hBlank(t,e))e=hNextBol(t,e);if(e>r[1])r=[r[0],e];}}
+  else if(obj.length===1){r=hPairAt(t,c.p,obj);if(r&&kind==='a')r=[r[0]-1,r[1]+1];}
+  if(r)hSet(c,r[0],r[1]);}
+function hMatchItem(S,c){const t=S.text,p=c.p;if(!S.ext)c.m=null;
+  const fwd=q=>{const i=HOPEN.indexOf(t[q]);let d=0;for(let j=q;j<t.length;j++){if(t[j]===HOPEN[i])d++;else if(t[j]===HCLOSE[i]){d--;if(d===0)return j+1;}}return null;};
+  if(HOPEN.includes(t[p])){const r=fwd(p);if(r!==null)c.p=r;return;}
+  if(p>0&&HCLOSE.includes(t[p-1])){const i=HCLOSE.indexOf(t[p-1]);let d=0;for(let j=p-1;j>=0;j--){if(t[j]===HCLOSE[i])d++;else if(t[j]===HOPEN[i]){d--;if(d===0){c.p=j;return;}}}return;}
+  let best=null;for(const o of HOPEN){const r=hPairAt(t,p,o);if(r&&(!best||r[0]>best[0]))best=r;}if(best)c.p=best[1]+1;}
+function hSurroundPair(ch){const i=HOPEN.indexOf(ch),j=HCLOSE.indexOf(ch);
+  if(i>=0)return[ch+' ',' '+HCLOSE[i]];if(j>=0)return[HOPEN[j],ch];if(ch==='<'||ch==='>')return['<','>'];return[ch,ch];}
+function hSurround(S,ch){S.ext=false;for(const c of S.hc){const[o,cl]=hSurroundPair(ch);const b=hBeg(c),e=hEnd(c),d=hReg(c)?hDir(c):1;
+  hEdit(S,e,e,cl);hEdit(S,b,b,o);hSet(c,b+o.length,e+o.length,d);}}
+function hSurroundEdit(S,ch,to){for(const c of S.hc){const r=hPairAt(S.text,c.p,ch);if(!r)continue;const np=to?hSurroundPair(to).map(s=>s.trim()||s):['',''];
+  const keep={p:c.p,m:c.m};hEdit(S,r[1],r[1]+1,np[1]);hEdit(S,r[0]-1,r[0],np[0]);}}
+function hFold(src){return/[A-Z]/.test(src)?'':'i';}
+function hMatches(S,src){let re;try{re=new RegExp(src,'g'+hFold(src));}catch(e){return null;}const ms=[];let m;
+  while((m=re.exec(S.text))){if(!m[0].length){re.lastIndex++;continue;}ms.push([m.index,m.index+m[0].length]);}return ms;}
+function hSearch(S,dir){if(!S.search)return;const ms=hMatches(S,S.search);if(!ms||!ms.length)return;const c=S.hc[S.hp],q=dir>0?hEnd(c):hBeg(c);
+  const pick=dir>0?(ms.find(x=>x[0]>=q&&!(x[0]===hBeg(c)&&x[1]===hEnd(c)))||ms[0]):([...ms].reverse().find(x=>x[1]<=q&&!(x[0]===hBeg(c)&&x[1]===hEnd(c)))||ms[ms.length-1]);
+  if(S.ext)c.p=dir>0?pick[1]:pick[0];else hSet(c,pick[0],pick[1]);}
+function hStar(S,bounds){const c=S.hc[S.hp];if(!hReg(c))return;const t=S.text,b=hBeg(c),e=hEnd(c);let src=t.slice(b,e).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(bounds){if(HW(t[b])&&!HW(t[b-1]))src='\\b'+src;if(HW(t[e-1])&&!HW(t[e]))src+='\\b';}S.search=src;}
+function hSelectIn(S,src,complement){const out=[];let re;try{re=new RegExp(src,'g'+hFold(src));}catch(e){return;}
+  for(const c of S.hc){if(!hReg(c))continue;const b=hBeg(c),e=hEnd(c),sub=S.text.slice(b,e);let m,last=0;re.lastIndex=0;
+    while((m=re.exec(sub))){if(!m[0].length){re.lastIndex++;continue;}if(complement){if(m.index>last)out.push({p:b+m.index,m:b+last});last=m.index+m[0].length;}else out.push({p:b+m.index+m[0].length,m:b+m.index});}
+    if(complement&&last<sub.length)out.push({p:e,m:b+last});}
+  if(out.length){S.hc=out;S.hp=0;}}
+function hKeep(S,src,remove){if(S.hc.length<2)return;let re;try{re=new RegExp(src,hFold(src));}catch(e){return;}
+  const prim=S.hc[S.hp];const keep=S.hc.filter(c=>re.test(S.text.slice(hBeg(c),hEnd(c)))!==remove);if(!keep.length)return;
+  S.hc=keep;S.hp=keep.includes(prim)?keep.indexOf(prim):keep.length-1;}
+function hCopyDown(S,dir,n){const t=S.text,col=q=>q-hBol(t,q);const add=[];let newPrim=null;
+  for(const c of S.hc){let cur={p:c.p,m:c.m};for(let i=0;i<n;i++){let nxt=null;
+      if(!hReg(cur)){const cc=col(cur.p);let ls=hBol(t,cur.p);for(;;){if(dir>0){const nl=t.indexOf('\n',ls);if(nl<0)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}
+          if(hEol(t,ls)-ls>=cc){nxt={p:ls+cc,m:null};break;}if(ls>=t.length)break;}}
+      else{const b=hBeg(cur),e=hEnd(cur),bc=col(b),ec=col(e);if(hBol(t,b)===hBol(t,e)){let ls=hBol(t,b);for(;;){if(dir>0){const nl=t.indexOf('\n',ls);if(nl<0)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}
+          if(hEol(t,ls)-ls>=ec){nxt=hDir(cur)<0?{p:ls+bc,m:ls+ec}:{p:ls+ec,m:ls+bc};break;}if(ls>=t.length)break;}}}
+      if(!nxt||S.hc.some(x=>x.p===nxt.p)||add.some(x=>x.p===nxt.p))break;add.push(nxt);cur=nxt;}
+    if(c===S.hc[S.hp]&&add.length)newPrim=add[add.length-1];}
+  S.hc.push(...add);if(newPrim)S.hp=S.hc.indexOf(newPrim);helMerge(S);}
+function hSplitLines(S){const out=[];let prim=0;S.ext=false;
+  S.hc.forEach((c,i)=>{if(!hReg(c)){out.push(c);return;}const t=S.text,b=hBeg(c),e=hEnd(c);let s=b;
+    while(s<e){const le=Math.min(hEol(t,s),e);if(le>s||s===b)out.push({p:le,m:s});s=le+1;}});
+  S.hc=out;S.hp=out.length-1;}
+function hTrim(S){for(const c of S.hc){if(!hReg(c))continue;const t=S.text,ws=ch=>ch===' '||ch==='\t'||HNL(ch);let b=hBeg(c),e=hEnd(c);
+  while(b<e&&ws(t[b]))b++;while(e>b&&ws(t[e-1]))e--;hSet(c,b,e,hDir(c));}}
+function hJoin(S){for(const c of S.hc){const t0=S.text,reg=hReg(c);const keep={p:c.p,m:c.m};
+  let cnt=reg?hCountLines(t0,hBeg(c),hEnd(c)):1;if(cnt>1)cnt--;let q=reg?hBeg(c):c.p;
+  for(let i=0;i<cnt;i++){const t=S.text,nl=t.indexOf('\n',q);if(nl<0||nl+1>=t.length)break;let a=nl,b=nl+1;while(a>hBol(t,nl)&&HWS(t[a-1]))a--;while(HWS(t[b]))b++;
+    const join=(a===hBol(t,nl)||t[b]==='\n'||b>=t.length||t[b]===')')?'':' ';const save=c.p;hEdit(S,a,b,join);q=a;}}}
+function hIndent(S,dir,n){for(const c of S.hc){const t=S.text;let b,e;
+  if(hReg(c)){b=hBol(t,hBeg(c));e=hEnd(c);if(!hLinewise(t,c)){e=hNextBol(t,hEnd(c));}}else{b=hBol(t,c.p);e=hNextBol(t,c.p);}
+  const lines=[];for(let l=b;l<e&&l<S.text.length;l=hNextBol(S.text,l))lines.push(l);
+  for(const l0 of lines.reverse()){const t2=S.text,l=l0;if(dir>0){if(hEol(t2,l)>l)hEdit(S,l,l,' '.repeat(n));}else{let k=0;while(k<n&&t2[l+k]===' ')k++;if(k)hEdit(S,l,l+k,'');}}}
+  if(S.hc.some(hReg))S.ext=false;}
+function hCase(S,fn,n,bare){for(const c of S.hc){const t=S.text,save={p:c.p,m:c.m};
+  if(hReg(c)){const b=hBeg(c),e=hEnd(c);hEdit(S,b,e,fn(t.slice(b,e)));c.p=save.p;c.m=save.m;}
+  else{const e=Math.min(t.length,c.p+(bare==='one'?1:n));const s=c.p;hEdit(S,s,e,fn(t.slice(s,e)));c.p=bare==='one'?e:s;}}}
+const hInvert=x=>[...x].map(ch=>ch===ch.toUpperCase()?ch.toLowerCase():ch.toUpperCase()).join('');
+function hComment(S){for(const c of S.hc){if(!hReg(c))continue;const t=S.text,b=hBol(t,hBeg(c));let e=hEnd(c);if(hBol(t,e)===e&&e>b)e--;
+  const ls=[];for(let l=b;l<=e&&l<t.length;l=hNextBol(t,l)){if(!hBlank(t,l))ls.push(l);if(hEol(t,l)>=e)break;}
+  const ind=l=>{let q=l;while(HWS(t[q]))q++;return q;};const all=ls.every(l=>t[ind(l)]==='#');
+  const keep={p:c.p,m:c.m};
+  if(all){for(const l of ls.reverse()){const q=ind(l);hEdit(S,q,q+(S.text[q+1]===' '?2:1),'');}}
+  else{const m=Math.min(...ls.map(l=>ind(l)-l));for(const l of ls.reverse())hEdit(S,l+m,l+m,'# ');}}}
+function hBlankLine(S,below,n){for(const c of S.hc){const t=S.text;if(below){const save={p:c.p,m:c.m};const at=hNextBol(t,hReg(c)?hEnd(c)-(hLinewise(t,c,1)?1:0):c.p);hEdit(S,at,at,'\n'.repeat(n));c.p=save.p;c.m=save.m;}
+  else{const at=hBol(t,hReg(c)?hBeg(c):c.p);hEdit(S,at,at,'\n'.repeat(n));}}}
+function helPrompt(S,k){const P=S.prompt;
+  if(k==='Esc'){S.prompt=null;return;}
+  if(k==='Backspace'){P.buf=P.buf.slice(0,-1);return;}
+  if(k==='Space'){P.buf+=' ';return;}
+  if(k.length===1){P.buf+=k;return;}
+  if(k!=='Enter')return;
+  S.prompt=null;if(!P.buf)return;S.pre=hSnapOf(S);S.prePushed=false;
+  if(P.kind==='/'||P.kind==='?'){S.search=P.buf;hSearch(S,P.kind==='/'?1:-1);}
+  else if(P.kind==='s')hSelectIn(S,P.buf,false);
+  else if(P.kind==='S')hSelectIn(S,P.buf,true);
+  else if(P.kind==='K'||P.kind==='A-K')hKeep(S,P.buf,P.kind==='A-K');
+  helSync(S);}
+// Keys after a prefix (g, m, [, ]) in Hel.
+function helPrefix(S,p,k,ch,n,had){const t=S.text,N=t.length,each=f=>{for(const c of S.hc)f(c);};
+  if(p==='g'){
+    if(k==='g'){S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!S.ext)c.m=null;if(had){c.p=Math.floor(N*n/10);c.p=hNextBol(t,c.p);}else c.p=0;}
+    else if(k==='e'){S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!S.ext)c.m=null;c.p=N;}
+    else if(k==='h'||k==='s'||k==='l'){each(c=>{const start=S.ext?c.m:c.p;let q;if(k==='h')q=hBol(t,c.p);else if(k==='l'){q=hEol(t,c.p);c.gl=true;}else{q=hBol(t,c.p);while(HWS(t[q]))q++;}c.m=start;c.p=q;});helMerge(S);}
+    else if(k==='c')hComment(S);
+    else if(k==='u')hCase(S,x=>x.toLowerCase(),n);
+    else if(k==='U')hCase(S,x=>x.toUpperCase(),n);
+    else if(k===';')each(c=>{if(hReg(c)){const x=c.p;c.p=c.m;c.m=x;}});
+    return;}
+  if(p===']'||p==='['){if(k==='Space')hBlankLine(S,p===']',n);return;}
+  if(p==='m'||p==='mi'||p==='ma'){
+    if(/^[0-9]$/.test(k)){S.count+=k;S.pending=p;return;}
+    const cnt=S.count?parseInt(S.count,10):n;S.count='';
+    if(p==='m'){if(k==='i'||k==='a'){S.pending='m'+k;S.pcount=cnt;return;}
+      if(k==='m'){each(c=>hMatchItem(S,c));return;}
+      if(k==='s'||k==='d'||k==='r'){S.pending='m'+k;return;}}
+    const kind=p==='ma'?'a':'i',obj=ch==='.'?'s':ch;
+    if(obj==='s'){each(c=>{const ls=hBol(t,c.p);hSet(c,ls,hEol(t,c.p));});helMerge(S);return;}
+    each(c=>hMarkThing(S,c,kind,obj,cnt));helMerge(S);return;}
+  if(p==='ms')return hSurround(S,ch);
+  if(p==='md')return hSurroundEdit(S,ch,null);
+  if(p==='mr'){S.pending='mr:'+ch;return;}
+  if(p.startsWith('mr:'))return hSurroundEdit(S,p[3],ch);}
 /*ENGINE-END*/
 
 const cur=()=>FLAV[app.flavor];
