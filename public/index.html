@@ -51,7 +51,8 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .stats{display:flex;gap:18px;align-items:baseline;font-variant-numeric:tabular-nums}
 .stats b{font-weight:600}
 .stats .st{color:var(--star)}
-.modes{display:flex;gap:6px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes .flavor{display:flex;gap:6px;margin-left:auto}
 .modes button{background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 14px}
 .modes button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 
@@ -74,7 +75,7 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .task{font-size:20px;font-weight:500;margin:0;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px}
 .chip{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
-.chip.vim .lab{color:var(--muted)}
+.chip.vim .lab,.chip.helix .lab{color:var(--muted)}
 .chip.hx .lab{color:var(--ok);font-weight:600}
 .link.doc{margin-left:auto;font-size:13px}
 .next .link.doc{margin-left:0}
@@ -89,6 +90,8 @@ h1{font-size:26px;font-weight:600;margin:0;letter-spacing:-.01em}
 .buf span.cur{background:var(--cur);color:var(--cur-fg)}
 .buf span.cur2{background:var(--cur2);color:var(--cur-fg)}
 .buf span.ibar{box-shadow:inset 2px 0 0 var(--cur)}
+.buf span.hbar{box-shadow:inset 2px 0 0 var(--cur)}
+.buf span.hbar2{box-shadow:inset 2px 0 0 var(--cur2)}
 .buf.goal{opacity:.92}
 .statusline{font-family:var(--mono);font-size:13px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .modetag{background:var(--accent);color:var(--accent-fg);padding:0 8px;border-radius:3px;font-weight:600}
@@ -143,7 +146,7 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
   <header class="top">
     <div>
       <h1>Helix Reps</h1>
-      <p class="sub">Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.</p>
+      <p class="sub" id="sub">Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.</p>
     </div>
     <div class="stats"><span id="rank"></span><span class="st" id="starcount"></span></div>
   </header>
@@ -151,6 +154,7 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
     <button id="mTut" aria-pressed="false">Tutorial</button>
     <button id="mLadder" aria-pressed="true">Ladder</button>
     <button id="mSprint" aria-pressed="false">Sprint · 60s</button>
+    <div class="flavor" role="group" aria-label="Keymap"><button id="fHelix" aria-pressed="true">Helix</button><button id="fHel" aria-pressed="false">Hel</button></div>
   </div>
   <div class="grid">
     <nav id="stages" aria-label="Stages"></nav>
@@ -161,20 +165,21 @@ footer .fine{font-size:12px;border-top:1px solid var(--line);padding-top:10px}
   <footer>
     <div class="frow"><span><kbd>Tab</kbd> retry / skip</span><span><kbd>Enter</kbd> next, once solved</span><span><kbd>Ctrl-[</kbd> also works as Esc</span>
     <span class="sp"><button class="link" id="unlock"></button><button class="link" id="wipe">Reset progress</button></span></div>
-    <div class="frow fine"><span>Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.</span><span>© 2026 Mike Hall · MIT licence · <a class="link" href="https://github.com/pdxmph/hxreps" target="_blank" rel="noopener">Source</a></span></div>
+    <div class="frow fine"><span id="credit">Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.</span><span>© 2026 Mike Hall · MIT licence · <a class="link" href="https://github.com/pdxmph/hxreps" target="_blank" rel="noopener">Source</a></span></div>
   </footer>
 </div>
 
 <script>
 /*ENGINE-START*/
 const ML='⟦', MR='⟧';
-function parse(src){let text='',sels=[],open=-1;for(const ch of src){if(ch===ML)open=text.length;else if(ch===MR)sels.push([open,text.length-1]);else text+=ch;}if(!text.endsWith('\n'))text+='\n';return{text,sels};}
+function parse(src){let text='',sels=[],open=-1;for(const ch of src){if(ch===ML)open=text.length;else if(ch===MR)sels.push(open===text.length?[open,open,true]:[open,text.length-1]);else text+=ch;}if(!text.endsWith('\n'))text+='\n';return{text,sels};}
 const rng=s=>[Math.min(s.a,s.h),Math.max(s.a,s.h)];
 const pt=p=>({a:p,h:p});
 function lineStart(t,i){return i<=0?0:t.lastIndexOf('\n',i-1)+1;}
 function lineEnd(t,i){return t.indexOf('\n',i);}
 function cat(c,big){if(c===undefined||c==='\n')return'n';if(c===' '||c==='\t')return's';if(big)return'w';return /\w/.test(c)?'w':'p';}
-function newState(text,sels,primary){return{text,sels:sels.map(([a,h])=>({a,h})),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};}
+function newState(text,sels,primary,flavor){const hel=flavor==='hel';const S={flavor:hel?'hel':'helix',text,sels:sels.map(([a,h,p])=>hel&&(p||a===h)?{a,h:a,pt:true}:{a,h}),primary:primary||0,mode:'normal',pending:null,pcount:0,count:'',reg:[],search:null,lastFind:null,undo:[],redo:[],prompt:null,ins:null,keys:0};
+  if(hel)helInit(S,S.sels.map(helCursor),primary);return S;}
 function norm(S){
   if(!S.text.endsWith('\n'))S.text+='\n';
   const n=S.text.length,cl=x=>Math.max(0,Math.min(n-1,x));
@@ -187,6 +192,10 @@ function norm(S){
     else out.push(s);}
   S.primary=Math.max(0,out.findIndex(s=>s.p));S.sels=out.map(({a,h})=>({a,h}));
 }
+// Hel: a selection is a point between characters ({a:g,h:g,pt:true}) or an active region (inclusive a..h, as in Helix).
+// helCursor gives Emacs's view: 0-based point and mark gaps, mark null when there is no region.
+function helCursor(s){if(s.pt)return{point:s.h,mark:s.act?s.h:null};return s.h>=s.a?{point:s.h+1,mark:s.a}:{point:s.h,mark:s.a+1};}
+function helPoint(s){return helCursor(s).point;}
 function snap(S){S.undo.push({text:S.text,sels:S.sels.map(s=>({...s})),primary:S.primary});S.redo=[];}
 function applyEdits(S,eds){let out='',last=0;const pos=[];for(const e of eds){out+=S.text.slice(last,e.from);pos.push(out.length);out+=e.text;last=e.to;}out+=S.text.slice(last);S.text=out;return pos;}
 function mapPos(p,eds){let d=0;for(const e of eds){if(p>=e.to)d+=e.text.length-(e.to-e.from);else if(p>=e.from)return e.from+d;else break;}return p+d;}
@@ -336,6 +345,7 @@ function feedPending(S,k){const p=S.pending,n=S.pcount;S.pending=null;
   else if(p==='r'){if(ch.length===1&&ch!=='\n')caseOp(S,x=>x.replace(/[^\n]/g,()=>ch));}
 }
 function feed(S,k){
+  if(S.flavor==='hel')return feedHel(S,k);
   S.keys++;
   if(S.prompt)return feedPrompt(S,k);
   if(S.mode==='insert')return feedInsert(S,k);
@@ -403,6 +413,7 @@ function isSolved(S,d){
   if(S.mode==='insert'||S.prompt||S.pending!==null||S.count)return false;
   if(S.text!==d.goalText)return false;
   if(d.goalSel){const a=S.sels.map(rng),b=d.goalSel;if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(a[i][0]!==b[i][0]||a[i][1]!==b[i][1])return false;}
+  if(d.goalSel&&S.flavor==='hel'){for(let i=0;i<d.goalSel.length;i++){const g=d.goalSel[i];if(!!S.sels[i].pt!==(!!g[2]||g[0]===g[1]))return false;}}
   if(d.goalHead!==undefined&&S.sels[S.primary].h!==d.goalHead)return false;
   if(d.goalIn){const hh=S.sels[S.primary].h;if(hh<d.goalIn[0]||hh>d.goalIn[1])return false;}
   return true;
@@ -411,42 +422,46 @@ function isSolved(S,d){
 const STAGES=[
 {name:"Select, then act",drills:[
  {id:"wd",task:"Delete the doubled word.",evil:"dw",start:"Fix the ⟦v⟧ery very long sentence",goal:"Fix the very long sentence",sol:"w d",why:"A motion selects what it crosses, and the verb comes second. You see what will be deleted before it goes.",mn:"w is word, d is delete: word, delete."},
- {id:"d",task:"Delete the extra k.",evil:"x",start:"Mark⟦k⟧down is plain text",goal:"Markdown is plain text",sol:"d",why:"A bare cursor is a one-character selection, so d deletes it.",mn:"d always means delete the selection, whatever its size."},
+ {id:"d",hel:{start:"Markk⟦⟧down is plain text",why:"With nothing selected, the cursor sits between two characters, as in any Emacs buffer. d deletes the one before it, like Backspace. In Helix the cursor is a one-character selection and d deletes that.",mn:"d deletes behind you; D deletes ahead."},task:"Delete the extra k.",evil:"x",start:"Mark⟦k⟧down is plain text",goal:"Markdown is plain text",sol:"d",why:"A bare cursor is a one-character selection, so d deletes it.",mn:"d always means delete the selection, whatever its size."},
+ {id:"helD",only:"hel",task:"Delete the extra k after the cursor.",start:"Mark⟦⟧kdown is plain text",goal:"Markdown is plain text",sol:"D",why:"D deletes the character after the cursor, like the Delete key, and leaves the kill ring alone. d deletes the one before.",mn:"Capital D deletes forward."},
  {id:"ec",task:"Change draft to final.",evil:"cw",start:"Ship the ⟦d⟧raft on Friday",goal:"Ship the final on Friday",sol:"e c f i n a l Esc",why:"e stops on the last letter of the word. w would have taken the trailing space too. c deletes the selection and starts typing in its place.",mn:"e is end of word. c is change."},
+ {id:"helmw",only:"hel",task:"Change maybe to now.",start:"Call me ma⟦y⟧be later",goal:"Call me now later",sol:"m w c n o w Esc",why:"m w marks the word around the cursor from anywhere inside it. It is m i w without the i.",mn:"m w: mark word."},
  {id:"vwwd",task:"Delete really quite.",evil:"d2w",start:"This is ⟦r⟧eally quite simple",goal:"This is simple",sol:"v w w d",why:"In normal mode each w starts a fresh selection. v pins the starting point so the motions add up.",mn:"v pins the anchor, like holding Shift while you arrow."},
- {id:"semi",task:"Drop the selection and leave a bare cursor on the last letter.",start:"Remember to ⟦call back⟧",gsel:"Remember to call bac⟦k⟧",sol:";",why:"Esc does not clear a selection in normal mode. The semicolon collapses it onto the cursor.",mn:"A semicolon ends a statement. Here it ends the selection."},
+ {id:"semi",hel:{task:"Drop the selection and leave a bare cursor at its end.",gsel:"Remember to call back⟦⟧",why:"; drops the selection. The cursor stays where the moving end was, between two characters, with nothing selected.",mn:"A semicolon ends a statement; here it ends the selection."},task:"Drop the selection and leave a bare cursor on the last letter.",start:"Remember to ⟦call back⟧",gsel:"Remember to call bac⟦k⟧",sol:";",why:"Esc does not clear a selection in normal mode. The semicolon collapses it onto the cursor.",mn:"A semicolon ends a statement. Here it ends the selection."},
 ]},
 {name:"Getting text in",drills:[
  {id:"A",task:"Add a period at the end of the line.",start:"The ⟦m⟧eeting moved to Thursday",goal:"The meeting moved to Thursday.",sol:"A . Esc",why:"A jumps to the end of the line and starts typing. Esc returns to normal mode.",mn:"Capital A: Append at the end of the line. Lowercase a: append after the selection."},
  {id:"I",task:"Turn the line into a heading.",start:"Install note⟦s⟧",goal:"# Install notes",sol:"I # Space Esc",why:"I starts typing at the first character of the line, wherever the cursor was.",mn:"Capital I: Insert at the start of the line. Lowercase i: insert before the selection."},
  {id:"i",task:"Insert very before good.",start:"a ⟦g⟧ood idea",goal:"a very good idea",sol:"i v e r y Space Esc",why:"i types before the selection, a types after it.",mn:"i is insert, a is append. Capitals do the same at the line's edges."},
  {id:"o",task:"Add a tea item between milk and eggs.",start:"⟦-⟧ milk\n- eggs",goal:"- milk\n- tea\n- eggs",sol:"o - Space t e a Esc",why:"o makes a new line below and puts you in insert mode on it. O does the same above.",mn:"o opens a line. Lowercase below, capital above."},
- {id:"uU",task:"Uppercase the heading text.",start:"## ⟦r⟧elease notes",goal:"## RELEASE NOTES",sol:"v g l A-`",why:"gl goes to the end of the line; with v it selects on the way. Alt-backtick uppercases the selection.",mn:"The backtick sits low on the keyboard: lowercase. Alt gives its opposite: uppercase."},
+ {id:"uU",hel:{sol:"g l A-`",why:"In Hel, g l selects as it goes, so it covers the rest of the line by itself. Alt-backtick uppercases the selection. In Helix you need v first, because gotos only move.",mn:"The backtick lowers case; Alt raises it."},task:"Uppercase the heading text.",start:"## ⟦r⟧elease notes",goal:"## RELEASE NOTES",sol:"v g l A-`",why:"gl goes to the end of the line; with v it selects on the way. Alt-backtick uppercases the selection.",mn:"The backtick sits low on the keyboard: lowercase. Alt gives its opposite: uppercase."},
 ]},
 {name:"Lines and paragraphs",drills:[
  {id:"xd",task:"Delete the stale item.",evil:"dd",start:"- apples\n- ⟦s⟧tale item\n- pears",goal:"- apples\n- pears",sol:"x d",why:"x selects the whole line. Press it again to take the next line too.",mn:"x is extend to the whole line. Picture x-ing out a line."},
  {id:"xxxd",task:"Delete the three old lines.",evil:"3dd",start:"keep\n⟦o⟧ld one\nold two\nold three\nkeep too",goal:"keep\nkeep too",sol:"x x x d",why:"3 x d is the same length. Either way the selection grows on screen before you commit.",mn:"Each x extends by one more line."},
+ {id:"helblank",only:"hel",task:"Add a blank line above the heading.",start:"text\n## ⟦S⟧etup",goal:"text\n\n## Setup",sol:"[ Space",why:"[ Space adds an empty line above without entering insert mode; ] Space adds one below.",mn:"[ points up, ] points down; Space is the blank."},
  {id:"xyp",task:"Duplicate the first checkbox line.",evil:"yyp",start:"⟦-⟧ [ ] weekly review\n- [ ] inbox zero",goal:"- [ ] weekly review\n- [ ] weekly review\n- [ ] inbox zero",sol:"x y p",why:"y copies the selection, p pastes after it. A copied line pastes as a line.",mn:"y is yank (copy). p is paste."},
- {id:"xdp",task:"Move the first line below the second.",evil:"ddp",start:"⟦2⟧. second\n1. first\n3. third",goal:"1. first\n2. second\n3. third",sol:"x d p",why:"d cuts: it copies as it deletes, so p can put the line back down.",mn:"Cut and paste: x d, then p."},
- {id:"xdkP",task:"Move two up one line, above three.",start:"- one\n- three\n- ⟦t⟧wo\n- four",goal:"- one\n- two\n- three\n- four",sol:"x d k P",why:"k moves up a line. Capital P pastes before the selection instead of after.",mn:"p pastes after, P pastes before. j is down, k is up."},
+ {id:"xdp",hel:{sol:"x d x p",why:"Hel pastes a line as a line only next to a whole-line selection. After x d nothing is selected, so select the line below with x, then p pastes after it.",mn:"Cut the line, select its new neighbour, paste after."},task:"Move the first line below the second.",evil:"ddp",start:"⟦2⟧. second\n1. first\n3. third",goal:"1. first\n2. second\n3. third",sol:"x d p",why:"d cuts: it copies as it deletes, so p can put the line back down.",mn:"Cut and paste: x d, then p."},
+ {id:"xdkP",hel:{sol:"x d k x P",why:"After x d, k moves up a line. x selects that line, and P pastes before it as a whole line. With nothing selected, Hel would paste the text inside the line instead.",mn:"P pastes before, p after; a line selection makes it a line paste."},task:"Move two up one line, above three.",start:"- one\n- three\n- ⟦t⟧wo\n- four",goal:"- one\n- two\n- three\n- four",sol:"x d k P",why:"k moves up a line. Capital P pastes before the selection instead of after.",mn:"p pastes after, P pastes before. j is down, k is up."},
  {id:"map",task:"Delete the draft paragraph and the blank line after it.",evil:"dap",start:"Intro line.\n\n⟦D⟧raft paragraph that\nruns two lines.\n\nOutro line.",goal:"Intro line.\n\nOutro line.",sol:"m a p d",why:"m is the match prefix. map selects around the paragraph, blank line included. mip selects just its lines.",mn:"m a p: match around paragraph. m i p: match inside paragraph."},
  {id:"J",task:"Join the three hard-wrapped lines into one.",evil:"JJ",start:"⟦T⟧his sentence was\nhard-wrapped by\nsomeone.",goal:"This sentence was hard-wrapped by someone.",sol:"J J",why:"J joins the next line onto this one with a single space. Select several lines first and one J joins them all.",mn:"J is join."},
- {id:"vgld",task:"Delete from the cursor to the end of the line.",evil:"D",start:"Call the vendor⟦ ⟧(maybe next week?)",goal:"Call the vendor",sol:"v g l d",why:"gl goes to the end of the line. Used bare it only moves the cursor, so v comes first.",mn:"g is goto. h and l are left and right, so gh is goto far left and gl is goto far right."},
- {id:"ge",task:"Move to the last line of the file.",evil:"G",start:"⟦#⟧ Notes\nfirst\nsecond\nlast",ghead:"# Notes\nfirst\nsecond\n⟦l⟧ast",sol:"g e",why:"gg goes to the first line, ge to the last.",mn:"g e: goto end."},
+ {id:"vgld",hel:{sol:"g l d",why:"In Hel, g l selects from the cursor to the end of the line, so d can act on it straight away. In Helix, g l only moves, and you need v first.",mn:"g l: goto line end, selecting on the way."},task:"Delete from the cursor to the end of the line.",evil:"D",start:"Call the vendor⟦ ⟧(maybe next week?)",goal:"Call the vendor",sol:"v g l d",why:"gl goes to the end of the line. Used bare it only moves the cursor, so v comes first.",mn:"g is goto. h and l are left and right, so gh is goto far left and gl is goto far right."},
+ {id:"ge",hel:{task:"Jump to the very end of the file.",ghead:"# Notes\nfirst\nsecond\nlast\n⟦⟧",why:"In Hel, g e (and G) go to the end of the buffer, past the last newline. Helix's g e stops on the last line instead.",mn:"g e: goto end."},task:"Move to the last line of the file.",evil:"G",start:"⟦#⟧ Notes\nfirst\nsecond\nlast",ghead:"# Notes\nfirst\nsecond\n⟦l⟧ast",sol:"g e",why:"gg goes to the first line, ge to the last.",mn:"g e: goto end."},
 ]},
 {name:"Markdown marks",drills:[
  {id:"em",task:"Put the word in *emphasis*.",start:"This is ⟦i⟧mportant news",goal:"This is *important* news",sol:"e m s *",why:"Select the word, then ms and the character to wrap it in.",mn:"m s: match surround."},
  {id:"bold",task:"Make the word **bold**.",start:"A ⟦b⟧old claim",goal:"A **bold** claim",sol:"e m s * m s *",why:"After ms the selection includes the new marks, so a second ms wraps them again.",mn:"m s twice: surround, then surround the result."},
  {id:"code",task:"Wrap make install in backticks.",start:"Run ⟦m⟧ake install first",goal:"Run `make install` first",sol:"v e e m s `",why:"v then e e extends across two words without the trailing space.",mn:"v pins the anchor, e reaches each word end, m s surrounds."},
- {id:"linktext",task:"Change the link text to guide.",evil:"ci[",start:"See [the old ⟦d⟧ocs](https://example.com) first",goal:"See [guide](https://example.com) first",sol:"m i [ c g u i d e Esc",why:"mi and a bracket selects everything inside the nearest pair, from anywhere within it.",mn:"m i [: match inside brackets."},
- {id:"linkurl",task:"Change the link target to /new.",evil:"ci(",start:"See [docs](http://⟦o⟧ld.example) now",goal:"See [docs](/new) now",sol:"m i ( c / n e w Esc",why:"Same move with parentheses. In a Markdown link, square brackets hold the text and parentheses hold the target.",mn:"m i (: match inside parentheses."},
+ {id:"linktext",hel:{sol:"m [ c g u i d e Esc",why:"In Hel, m followed directly by a bracket marks inside it, so m [ is m i [ with one key less. c then replaces what is marked.",mn:"m is mark. The bracket says what to mark inside."},task:"Change the link text to guide.",evil:"ci[",start:"See [the old ⟦d⟧ocs](https://example.com) first",goal:"See [guide](https://example.com) first",sol:"m i [ c g u i d e Esc",why:"mi and a bracket selects everything inside the nearest pair, from anywhere within it.",mn:"m i [: match inside brackets."},
+ {id:"linkurl",hel:{sol:"m ( c / n e w Esc",why:"m ( marks inside the parentheses, the same as m i ( . c replaces the URL.",mn:"m is mark. The parenthesis says what to mark inside."},task:"Change the link target to /new.",evil:"ci(",start:"See [docs](http://⟦o⟧ld.example) now",goal:"See [docs](/new) now",sol:"m i ( c / n e w Esc",why:"Same move with parentheses. In a Markdown link, square brackets hold the text and parentheses hold the target.",mn:"m i (: match inside parentheses."},
+ {id:"helmm",only:"hel",task:"Jump past the end of the link's URL.",start:"See [docs](⟦h⟧ttp://x.y) now",ghead:"See [docs](http://x.y)⟦ ⟧now",sol:"m m",why:"m m jumps out of the brackets around the cursor, to just after the closing one. On an opening bracket it jumps past its match.",mn:"m m: match mate."},
  {id:"mr",task:"Switch the underscores to asterisks.",start:"An _un⟦d⟧erscored_ word",goal:"An *underscored* word",sol:"m r _ *",why:"mr takes the old mark, then the new one.",mn:"m r: match replace. Old mark, then new."},
  {id:"md",task:"Remove the bold marks.",start:"Not **⟦t⟧hat** bold",goal:"Not that bold",sol:"m d * m d *",why:"md deletes the nearest surrounding pair of that character. Bold has two pairs.",mn:"m d: match delete."},
 ]},
 {name:"Find and search",drills:[
  {id:"fsp",task:"Delete the first word and the space after it.",start:"⟦H⟧owever, the build passed",goal:"the build passed",sol:"f Space d",why:"f selects from the cursor through the next occurrence of a character.",mn:"f is find: it lands on the character."},
  {id:"t.",task:"Delete everything between Done and the period.",evil:"dt.",start:"Done⟦ ⟧by Tuesday, hopefully.",goal:"Done.",sol:"t . d",why:"t works like f but stops one short, so the period survives.",mn:"t is till: it stops just before the character."},
- {id:"alt.",task:"Put the cursor on the third comma.",start:"⟦o⟧ne, two, three, four",ghead:"one, two, three⟦,⟧ four",sol:"f , A-. A-.",why:"Alt-. repeats the last f or t. A count works too: 3 f ,",mn:"Dot repeats the last insert. Alt-dot repeats the last motion."},
+ {id:"alt.",hel:false,task:"Put the cursor on the third comma.",start:"⟦o⟧ne, two, three, four",ghead:"one, two, three⟦,⟧ four",sol:"f , A-. A-.",why:"Alt-. repeats the last f or t. A count works too: 3 f ,",mn:"Dot repeats the last insert. Alt-dot repeats the last motion."},
  {id:"flip",task:"Grow the selection backwards to include quick.",start:"the quick ⟦brown⟧ fox",gsel:"the ⟦quick brown⟧ fox",sol:"A-; v b",why:"Alt-; moves the cursor to the other end of the selection. Then v and b extend backwards.",mn:"Semicolon collapses onto the cursor. Alt-semicolon moves the cursor to the other end. b is back a word."},
  {id:"slash",task:"Jump to the Setup heading with a search.",start:"⟦#⟧ Notes\n\nSome text here.\n\n## Setup\n\nMore text.",gin:"# Notes\n\nSome text here.\n\n⟦## Setup⟧\n\nMore text.",sol:"/ S e t u p Enter",why:"/ searches forward. Enter jumps to the first match and selects it. n goes to the next match, N to the previous.",mn:"/ is search, n is next."},
  {id:"*n",task:"Jump to the next TODO.",evil:"*",start:"⟦T⟧ODO ship it\nnotes\nTODO call back",gsel:"TODO ship it\nnotes\n⟦TODO⟧ call back",sol:"e * n",why:"* makes the selection the search pattern; n does the jumping. Select with e, because w would put the trailing space in the pattern.",mn:"Star the text you care about, then n for next."},
@@ -461,44 +476,59 @@ const STAGES=[
  {id:"comma",task:"Go back to a single cursor.",start:"- ⟦a⟧pples\n- ⟦p⟧ears\n- ⟦p⟧lums",gsel:"- apples\n- pears\n- ⟦p⟧lums",primary:2,sol:",",why:"Extra cursors survive Esc. The comma keeps only the primary one.",mn:"A comma separates items in a list. Press it to keep just one item."},
 ]},
 {name:"YAML and config",drills:[
- {id:"cmt",task:"Comment out the debug line.",evil:"gcc",start:"port: 8080\n⟦d⟧ebug: true\nhost: local",goal:"port: 8080\n# debug: true\nhost: local",sol:"C-c",why:"Ctrl-c toggles comments on every line the selection touches, using the file type's comment marker. Space c does the same.",mn:"c for comment."},
- {id:"uncmt",task:"Uncomment the two cache lines.",start:"# ⟦c⟧ache: on\n# ttl: 60\nmode: fast",goal:"cache: on\nttl: 60\nmode: fast",sol:"C C-c",why:"The same key removes the marker when every selected line already has one.",mn:"Ctrl-c is a toggle: on if any line is bare, off if all are commented."},
+ {id:"cmt",hel:{sol:"x g c",mode:"conf",why:"g c comments the selected lines out, or back in if they are all commented. Select the line with x first: with nothing selected, g c adds a comment at the end of the line instead. Helix uses Ctrl-c.",mn:"g c: go comment."},task:"Comment out the debug line.",evil:"gcc",start:"port: 8080\n⟦d⟧ebug: true\nhost: local",goal:"port: 8080\n# debug: true\nhost: local",sol:"C-c",why:"Ctrl-c toggles comments on every line the selection touches, using the file type's comment marker. Space c does the same.",mn:"c for comment."},
+ {id:"uncmt",hel:{sol:"x x g c",mode:"conf",why:"x x selects both lines. Every selected line is already commented, so g c uncomments them.",mn:"g c toggles: commented lines come back."},task:"Uncomment the two cache lines.",start:"# ⟦c⟧ache: on\n# ttl: 60\nmode: fast",goal:"cache: on\nttl: 60\nmode: fast",sol:"C C-c",why:"The same key removes the marker when every selected line already has one.",mn:"Ctrl-c is a toggle: on if any line is bare, off if all are commented."},
  {id:"value",task:"Change the port to 9090.",start:"⟦p⟧ort: 8080",goal:"port: 9090",sol:"g l b c 9 0 9 0 Esc",why:"gl jumps to the end of the line and b selects the word behind the cursor. A quick way to reach a value from anywhere on its line.",mn:"g l: goto far right. b: back a word. c: change."},
- {id:"quoted",task:"Change the quoted value to api.",evil:"ci\"",start:"name: \"⟦o⟧ld-service\"",goal:"name: \"api\"",sol:"m i \" c a p i Esc",why:"mi works with quotes the same way it does with brackets.",mn:"m i \": match inside quotes."},
- {id:"indent",task:"Nest host and port under server.",evil:">j",start:"server:\n⟦h⟧ost: local\nport: 80",goal:"server:\n  host: local\n  port: 80",sol:"C >",why:"> indents every line the selection touches by one level.",mn:"The bracket points the way the text moves."},
- {id:"dedent",task:"Pull name back one level.",evil:"<<",start:"env:\n    ⟦n⟧ame: prod",goal:"env:\n  name: prod",sol:"<",why:"< removes one level of indentation. It acts on the current line with no selection needed.",mn:"The bracket points the way the text moves."},
- {id:"incr",task:"Bump replicas to 3.",evil:"C-a",start:"replicas: ⟦2⟧",goal:"replicas: 3",sol:"C-a",why:"Ctrl-a adds one to the number under the cursor; Ctrl-x subtracts one.",mn:"a for add. x crosses one off."},
- {id:"dupblock",task:"Duplicate the web entry.",start:"⟦-⟧ name: web\n  port: 80\n\nother: x",goal:"- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x",sol:"m i p y p",why:"A block of lines with no blank line in it is a paragraph, so mip selects a YAML entry.",mn:"m i p: match inside paragraph. Then yank, paste."},
+ {id:"quoted",hel:{sol:"m \" c a p i Esc",why:"m \" marks inside the quotes, the same as m i \".",mn:"m is mark. The quote says what to mark inside."},task:"Change the quoted value to api.",evil:"ci\"",start:"name: \"⟦o⟧ld-service\"",goal:"name: \"api\"",sol:"m i \" c a p i Esc",why:"mi works with quotes the same way it does with brackets.",mn:"m i \": match inside quotes."},
+ {id:"heltrim",only:"hel",task:"Trim the spaces off both ends of the selection.",start:"name: ⟦  web  ⟧",gsel:"name:   ⟦web⟧  ",sol:"_",why:"_ shrinks the selection until it starts and ends on non-blank text.",mn:"The underscore is a line with nothing on it: trim to the ink."},
+ {id:"indent",hel:{sol:"C 2 >",why:"Hel's > moves a line right by one column, so it takes 2 > for one YAML level. C puts a cursor on the next line too, and both lines move.",mn:"The bracket points the way the text moves; the count says how far."},task:"Nest host and port under server.",evil:">j",start:"server:\n⟦h⟧ost: local\nport: 80",goal:"server:\n  host: local\n  port: 80",sol:"C >",why:"> indents every line the selection touches by one level.",mn:"The bracket points the way the text moves."},
+ {id:"dedent",hel:{sol:"2 <",why:"< moves the line left by one column. 2 < takes off one YAML level.",mn:"The bracket points the way the text moves."},task:"Pull name back one level.",evil:"<<",start:"env:\n    ⟦n⟧ame: prod",goal:"env:\n  name: prod",sol:"<",why:"< removes one level of indentation. It acts on the current line with no selection needed.",mn:"The bracket points the way the text moves."},
+ {id:"incr",hel:false,task:"Bump replicas to 3.",evil:"C-a",start:"replicas: ⟦2⟧",goal:"replicas: 3",sol:"C-a",why:"Ctrl-a adds one to the number under the cursor; Ctrl-x subtracts one.",mn:"a for add. x crosses one off."},
+ {id:"dupblock",hel:{sol:"m p y p",why:"m p marks the paragraph, the same as m i p. A block of lines with no blank line in it is a paragraph. y copies it and p pastes it after.",mn:"m p: mark paragraph."},task:"Duplicate the web entry.",start:"⟦-⟧ name: web\n  port: 80\n\nother: x",goal:"- name: web\n  port: 80\n- name: web\n  port: 80\n\nother: x",sol:"m i p y p",why:"A block of lines with no blank line in it is a paragraph, so mip selects a YAML entry.",mn:"m i p: match inside paragraph. Then yank, paste."},
 ]},
 {name:"Chords by heart",recall:true,drills:[
  {id:"r-redo",task:"Redo.",sol:"U",why:"u and U are the pair.",mn:"U is u with Shift: the opposite of undo."},
- {id:"r-w",task:"Save the file.",sol:": w Enter",why:"The colon opens the command line. :w is short for :write.",mn:"w for write."},
- {id:"r-file",task:"Open the file picker.",sol:"Space f",why:"Space is the menu key. It shows a list of what you can press next.",mn:"Space, then f for file."},
- {id:"r-buf",task:"Switch between open files.",sol:"Space b",why:"Open files are called buffers.",mn:"Space, then b for buffer."},
- {id:"r-grep",task:"Search across the whole project.",sol:"Space /",why:"Plain / searches the current file; Space / searches every file.",mn:"/ is search. Space widens it."},
- {id:"r-clipy",task:"Copy the selection to the system clipboard.",sol:"Space y",why:"Plain y copies inside Helix only.",mn:"Space widens y to the system clipboard."},
- {id:"r-clipp",task:"Paste from the system clipboard.",sol:"Space p",why:"Plain p pastes what you last yanked or deleted inside Helix.",mn:"Space widens p to the system clipboard."},
- {id:"r-reflow",task:"Re-wrap the selected paragraph to the line width.",sol:": r e f l o w Enter",why:"Select the paragraph with mip first. :reflow hard-wraps it to the configured text width.",mn:"The text flows again into the width: reflow."},
- {id:"r-gw",task:"Jump to any visible word by its two-letter label.",sol:"g w",why:"Labels appear over every word on screen; type one to jump there.",mn:"g w: goto word."},
- {id:"r-gdot",task:"Jump back to where you last changed something.",sol:"g .",why:"Handy after scrolling away to look something up.",mn:"g is goto. The dot is the spot you last touched."},
+ {id:"r-w",hel:{sol:"z x",why:"z x saves the buffer. C-x C-s, Emacs's own save, works too.",mn:"z x: the last two letters of the alphabet close the job."},task:"Save the file.",sol:": w Enter",why:"The colon opens the command line. :w is short for :write.",mn:"w for write."},
+ {id:"r-file",hel:false,task:"Open the file picker.",sol:"Space f",why:"Space is the menu key. It shows a list of what you can press next.",mn:"Space, then f for file."},
+ {id:"r-buf",hel:false,task:"Switch between open files.",sol:"Space b",why:"Open files are called buffers.",mn:"Space, then b for buffer."},
+ {id:"r-grep",hel:false,task:"Search across the whole project.",sol:"Space /",why:"Plain / searches the current file; Space / searches every file.",mn:"/ is search. Space widens it."},
+ {id:"r-clipy",hel:false,task:"Copy the selection to the system clipboard.",sol:"Space y",why:"Plain y copies inside Helix only.",mn:"Space widens y to the system clipboard."},
+ {id:"r-clipp",hel:false,task:"Paste from the system clipboard.",sol:"Space p",why:"Plain p pastes what you last yanked or deleted inside Helix.",mn:"Space widens p to the system clipboard."},
+ {id:"r-reflow",hel:{task:"Re-wrap the paragraph to the fill width.",sol:"g q",why:"g q runs Emacs's fill-paragraph on the paragraph around the cursor.",mn:"g q: the q looks like a paragraph mark."},task:"Re-wrap the selected paragraph to the line width.",sol:": r e f l o w Enter",why:"Select the paragraph with mip first. :reflow hard-wraps it to the configured text width.",mn:"The text flows again into the width: reflow."},
+ {id:"r-gw",hel:{why:"Labels appear over every word on screen; type one to jump there. g b, g j and g k do the same backwards and by line.",mn:"g w: goto word."},task:"Jump to any visible word by its two-letter label.",sol:"g w",why:"Labels appear over every word on screen; type one to jump there.",mn:"g w: goto word."},
+ {id:"r-gdot",hel:false,task:"Jump back to where you last changed something.",sol:"g .",why:"Handy after scrolling away to look something up.",mn:"g is goto. The dot is the spot you last touched."},
  {id:"r-para",task:"Jump to the next paragraph.",sol:"] p",why:"] moves to the next of something, [ to the previous.",mn:"The bracket points forward. p for paragraph."},
- {id:"r-rec",task:"Start or stop recording a macro.",sol:"Q",why:"A macro replays a sequence of keys.",mn:"The capital does the heavy job (record). The lowercase does the quick one (replay)."},
- {id:"r-play",task:"Replay the macro.",sol:"q",why:"Q records, q replays.",mn:"The capital does the heavy job (record). The lowercase does the quick one (replay)."},
- {id:"r-altd",task:"Delete the selection without overwriting what you copied.",sol:"A-d",why:"Plain d cuts, replacing whatever you had yanked.",mn:"Alt is the no-side-effects modifier."},
- {id:"r-pal",task:"Open the command palette.",sol:"Space ?",why:"It lists every command with its key, searchable by name.",mn:"Space, then a question mark: what can I do?"},
+ {id:"r-rec",hel:false,task:"Start or stop recording a macro.",sol:"Q",why:"A macro replays a sequence of keys.",mn:"The capital does the heavy job (record). The lowercase does the quick one (replay)."},
+ {id:"r-play",hel:false,task:"Replay the macro.",sol:"q",why:"Q records, q replays.",mn:"The capital does the heavy job (record). The lowercase does the quick one (replay)."},
+ {id:"r-altd",hel:{sol:"D",why:"d cuts into the kill ring. D deletes without touching it.",mn:"Capital D: delete, keep what you copied."},task:"Delete the selection without overwriting what you copied.",sol:"A-d",why:"Plain d cuts, replacing whatever you had yanked.",mn:"Alt is the no-side-effects modifier."},
+ {id:"r-pal",hel:false,task:"Open the command palette.",sol:"Space ?",why:"It lists every command with its key, searchable by name.",mn:"Space, then a question mark: what can I do?"},
+ {id:"r-mx",only:"hel",task:"Run any command by name.",sol:":",why:"In Hel, : opens Emacs's M-x, the command palette.",mn:"The colon is where commands start, in vi and in Hel."},
+ {id:"r-cp",only:"hel",task:"Swap what you just pasted for the paste before it.",sol:"C-p",why:"Right after p, Ctrl-p steps back through the kill ring; Ctrl-n steps forward again.",mn:"p for previous."},
+ {id:"r-gc",only:"hel",task:"Comment the selected lines out or back in.",sol:"g c",why:"g c runs Emacs's comment-dwim on the selection.",mn:"g c: go comment."},
+ {id:"r-mm",only:"hel",task:"Jump to the matching bracket.",sol:"m m",why:"m m jumps between a bracket and its partner.",mn:"m m: match mate."},
 ]},
 ];
-for(const[si,st]of STAGES.entries())for(const[di,d]of st.drills.entries()){
-  d.si=si;d.di=di;d.mn=d.mn||'';d.keys=d.sol.split(' ');d.par=d.keys.length;d.recall=!!st.recall;
+function prepDrill(d,si,di,recall){
+  d.si=si;d.di=di;d.mn=d.mn||'';d.keys=d.sol.split(' ');d.par=d.keys.length;d.recall=!!recall;
   if(!d.recall){const s=parse(d.start);d.text=s.text;d.sels=s.sels;
     if(d.goal!==undefined)d.goalText=parse(d.goal).text;
     if(d.gsel){const g=parse(d.gsel);d.goalText=g.text;d.goalSel=g.sels;}
     if(d.ghead){const g=parse(d.ghead);d.goalText=g.text;d.goalHead=g.sels[0][1];}
     if(d.gin){const g=parse(d.gin);d.goalText=g.text;d.goalIn=g.sels[0];}}
-}
+  return d;}
+// One drill list, two flavours: hel:false drops from Hel, only:'hel' drops from Helix, hel:{...} overrides fields in Hel.
+function buildFlav(stages,tutorial,flavor){const hel=flavor==='hel';
+  const keep=o=>hel?o.hel!==false:o.only!=='hel';
+  const merge=o=>{const m=hel&&o.hel?{...o,...o.hel}:{...o};delete m.hel;delete m.only;return m;};
+  const out=[];
+  for(const st0 of stages.filter(keep)){const st=merge(st0);const si=out.length;
+    const drills=st0.drills.filter(keep).map((d0,di)=>{const d=prepDrill(merge(d0),si,di,st.recall);if(hel&&d0.only!=='hel')d.helixKeys=d0.sol.split(' ');return d;});
+    if(drills.length)out.push({...st,drills});}
+  const tut=tutorial.filter(keep).map(L0=>{const L=merge(L0);L.steps=L0.steps.filter(keep).map(merge);return L;}).filter(L=>L.steps.length);
+  return{stages:out,all:out.flatMap(st=>st.drills),tutorial:tut};}
 const TUTORIAL=[
 {name:"Select, then act",steps:[
- {start:"Fix the ⟦v⟧ery very long sentence",keys:"w",
+ {hel:{say:`<p>Hel edits the way you already do with a mouse: highlight something, then do something to it. The difference is that you highlight with keys.</p><p>Every movement key selects what it moves across. <kbd>w</kbd> moves to the next word.</p>`},start:"Fix the ⟦v⟧ery very long sentence",keys:"w",
   say:`<p>Helix edits the way you already do with a mouse: highlight something, then do something to it. The difference is that you highlight with keys.</p><p>Every movement key selects what it moves across. <kbd>w</kbd> moves to the next word.</p>`,
   after:`<p><code>very</code> and its trailing space are selected. Nothing was deleted. The motion showed you what it covers.</p>`},
  {keys:"w",say:`<p>Press it again and watch the left edge of the selection.</p>`,
@@ -507,30 +537,30 @@ const TUTORIAL=[
   after:`<p>Only the selected word went. A verb acts on whatever is selected when you press it. That is the whole grammar: <b>select, then act</b>.</p><p>If you know some vim: this is <kbd>dw</kbd> said backwards, and that reversal holds everywhere.</p>`},
 ]},
 {name:"v holds the anchor",steps:[
- {start:"This is ⟦r⟧eally quite simple",keys:"v",
+ {hel:{after:`<p>The status line here says EXT, for extending. Hel's own mode line keeps saying NORMAL and shows extending by changing the cursor's colour. Nothing else changed.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"v",
   say:`<p>A selection has two ends: the anchor, where it started, and the cursor. To cover more than one motion's worth, the anchor has to stay put.</p><p><kbd>v</kbd> switches to select mode, where motions <b>extend</b> instead of replace. It is the keyboard version of holding Shift.</p>`,
   after:`<p>The status line says SEL. Nothing else changed.</p>`},
- {keys:"w w",say:`<p>Same two motions as before.</p>`,after:`<p>Both words are covered, because the anchor stayed on the r.</p>`},
+ {hel:{after:`<p>Both words are covered, because the anchor stayed put just before the r.</p>`},keys:"w w",say:`<p>Same two motions as before.</p>`,after:`<p>Both words are covered, because the anchor stayed on the r.</p>`},
  {keys:"d",say:`<p>And the verb.</p>`,after:`<p>Two words gone. The verb also returns you to normal mode.</p>`},
- {start:"This is ⟦r⟧eally quite simple",keys:"2 w",
+ {hel:{say:`<p>A number before a motion repeats it.</p>`,after:`<p><kbd>2</kbd><kbd>w</kbd> covered both words. In Hel a count stretches one motion, so it reaches as far as <kbd>v</kbd><kbd>w</kbd><kbd>w</kbd>. Helix differs here: there, each repeat replaces the last.</p>`},start:"This is ⟦r⟧eally quite simple",keys:"2 w",
   say:`<p>A number before a motion repeats it. But in normal mode each repeat replaces the last.</p>`,
   after:`<p><kbd>2</kbd><kbd>w</kbd> selected only the second word, exactly like <kbd>w</kbd><kbd>w</kbd>. To cover both, pin the anchor first: <kbd>v</kbd><kbd>2</kbd><kbd>w</kbd>.</p>`},
 ]},
-{name:"The cursor is a selection",steps:[
- {start:"Mark⟦k⟧down is plain text",keys:"d",
+{name:"The cursor is a selection",hel:{name:"No selection, a point"},steps:[
+ {hel:{start:"Markk⟦⟧down is plain text",say:`<p>With nothing selected, the cursor sits between two characters, as in any Emacs buffer. A verb with nothing selected acts on the character before the cursor, the way Backspace does.</p>`,after:`<p>The k before the cursor is gone. <kbd>D</kbd> would have taken the character after it. Helix is different: there the cursor is a one-character selection, and <kbd>d</kbd> deletes the character under it.</p>`},start:"Mark⟦k⟧down is plain text",keys:"d",
   say:`<p>There is no cursor apart from the selection. What looks like a cursor is a selection one character wide. So a verb with no motion acts on that one character.</p>`,
   after:`<p>One letter deleted, no motion needed.</p>`},
- {start:"Remember to ⟦c⟧all back",keys:"e",say:`<p>Selections stay until something replaces them, so you need a way back to one character. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`,
+ {hel:{say:`<p>Selections stay until something replaces them, so you need a way back to a bare cursor. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`},start:"Remember to ⟦c⟧all back",keys:"e",say:`<p>Selections stay until something replaces them, so you need a way back to one character. Select a word first. <kbd>e</kbd> goes to the end of the word.</p>`,
   after:`<p><kbd>e</kbd> stops on the last letter, so there is no trailing space. Use <kbd>e</kbd> when you are about to replace a word and <kbd>w</kbd> when you are about to remove it.</p>`},
- {keys:"Esc",say:`<p>Try Esc to cancel the selection.</p>`,after:`<p>Nothing happened. Esc leaves insert and select mode. It does not touch the selection.</p>`},
- {keys:";",say:`<p>The key you want is the semicolon.</p>`,after:`<p><kbd>;</kbd> collapses the selection onto its cursor end. A semicolon ends a statement; here it ends the selection.</p>`},
+ {hel:{after:`<p>The selection is gone and the cursor is back between two characters. In Hel, Esc drops the selection; in extend mode it first stops extending. Helix's Esc leaves the selection alone.</p>`},keys:"Esc",say:`<p>Try Esc to cancel the selection.</p>`,after:`<p>Nothing happened. Esc leaves insert and select mode. It does not touch the selection.</p>`},
+ {hel:{keys:"e ;",say:`<p>Select the word again with <kbd>e</kbd>, then try the semicolon.</p>`,after:`<p><kbd>;</kbd> also drops the selection, leaving the cursor at its moving end. A semicolon ends a statement; here it ends the selection. In extend mode it collapses the selection and keeps extending.</p>`},keys:";",say:`<p>The key you want is the semicolon.</p>`,after:`<p><kbd>;</kbd> collapses the selection onto its cursor end. A semicolon ends a statement; here it ends the selection.</p>`},
 ]},
 {name:"Typing text",steps:[
  {start:"- milk\n- ⟦e⟧ggs",keys:"A",
   say:`<p>So far every key has been a command. That is normal mode. To type text you enter insert mode, and there are six keys for it. They differ only in where the typing starts.</p><p><kbd>A</kbd> starts at the end of the line.</p>`,
   after:`<p>The status line says INS and the cursor is a thin bar after the last letter.</p>`},
- {keys:"Space x 2 Esc",say:`<p>Type something, then leave with Esc.</p>`,after:`<p>Back in normal mode. Everything typed in one visit to insert mode counts as a single change.</p>`},
- {keys:"u",say:`<p><kbd>u</kbd> is undo.</p>`,after:`<p>The whole insert went in one step. <kbd>U</kbd>, the capital, is redo.</p>`},
+ {hel:{after:`<p>Back in normal mode, and the cursor stays where you stopped typing.</p>`},keys:"Space x 2 Esc",say:`<p>Type something, then leave with Esc.</p>`,after:`<p>Back in normal mode. Everything typed in one visit to insert mode counts as a single change.</p>`},
+ {hel:{after:`<p>The insert is gone. Hel undoes typing a word at a time, and a single space belongs to the word after it, so this took one step. A longer insert takes one <kbd>u</kbd> per word. <kbd>U</kbd>, the capital, is redo.</p>`},keys:"u",say:`<p><kbd>u</kbd> is undo.</p>`,after:`<p>The whole insert went in one step. <kbd>U</kbd>, the capital, is redo.</p>`},
  {keys:"o",say:`<p><kbd>o</kbd> opens a new line below and starts typing on it.</p>`,after:`<p>A new line, already in insert mode.</p>`},
  {keys:"- Space t e a Esc",say:`<p>Add the item.</p>`,
   after:`<p>The six ways in, as three pairs. Lowercase works at the selection, the capital at the edge of the line:</p>
@@ -547,16 +577,27 @@ const TUTORIAL=[
   after:`<p>The whole line, including its line ending.</p>`},
  {keys:"x",say:`<p><kbd>x</kbd> is the exception to "motions replace". Press it again.</p>`,
   after:`<p>Two lines. Each <kbd>x</kbd> extends by one more, and <kbd>3</kbd><kbd>x</kbd> takes three at once.</p>`},
- {start:"Intro line.\n\n⟦A⟧ paragraph that\nruns two lines.\n\nOutro line.",keys:"m i p",
+ {hel:{say:`<p>The third way is to name the thing you are in. <kbd>m</kbd> is the mark prefix. <kbd>m</kbd><kbd>i</kbd> means "mark inside", and the next key says inside what: <kbd>p</kbd> for paragraph, <kbd>w</kbd> for word, or any bracket or quote character. In Hel you can leave out the <kbd>i</kbd>: <kbd>m</kbd><kbd>p</kbd> is the same.</p>`,after:`<p>The whole paragraph, from anywhere within it. <kbd>m</kbd><kbd>a</kbd><kbd>p</kbd>, "mark around", would take the blank line after it as well.</p>`},start:"Intro line.\n\n⟦A⟧ paragraph that\nruns two lines.\n\nOutro line.",keys:"m i p",
   say:`<p>The third way is to name the thing you are in. <kbd>m</kbd> is the match prefix. <kbd>m</kbd><kbd>i</kbd> means "match inside", and the next key says inside what: <kbd>p</kbd> for paragraph, <kbd>w</kbd> for word, or any bracket or quote character.</p>`,
   after:`<p>The whole paragraph, from anywhere within it. <kbd>m</kbd><kbd>a</kbd><kbd>p</kbd>, "match around", would take the blank line after it as well.</p>`},
  {start:"See [the old ⟦d⟧ocs](https://example.com) first",keys:"m i [",
   say:`<p>The same prefix works on anything with an opening and closing mark. Here, a Markdown link's text.</p>`,
   after:`<p>Everything between the brackets, selected and waiting for a verb.</p>`},
- {keys:"c g u i d e Esc",say:`<p><kbd>c</kbd> is change: delete the selection and start typing.</p>`,after:`<p>"Match inside brackets, change." With <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},
+ {hel:{after:`<p>"Mark inside brackets, change." <kbd>m</kbd><kbd>[</kbd> does the same with one key less, and with <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},keys:"c g u i d e Esc",say:`<p><kbd>c</kbd> is change: delete the selection and start typing.</p>`,after:`<p>"Match inside brackets, change." With <kbd>m</kbd><kbd>a</kbd><kbd>[</kbd> the brackets would have gone too.</p>`},
 ]},
 {name:"Recipes",steps:[
- {say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, or a goto that only moves the cursor (<kbd>gl</kbd>, <kbd>ge</kbd>, <kbd>gg</kbd>, <kbd>j</kbd>, <kbd>k</kbd>), press <kbd>v</kbd> first.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
+ {hel:{say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, press <kbd>v</kbd> first. Hel's gotos (<kbd>gl</kbd>, <kbd>gh</kbd>, <kbd>gs</kbd>) select by themselves.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
+<div class="tw"><table><tr><th>to act on</th><th>select with</th><th>note</th></tr>
+<tr><td>the character before the cursor</td><td>nothing</td><td><kbd>d</kbd> takes it; <kbd>D</kbd> takes the one after</td></tr>
+<tr><td>a word and its space</td><td><kbd>w</kbd></td><td>for deleting</td></tr>
+<tr><td>a word, no space</td><td><kbd>e</kbd> or <kbd>mw</kbd></td><td>for changing; mw works mid-word</td></tr>
+<tr><td>two words</td><td><kbd>2w</kbd></td><td>a count stretches one motion</td></tr>
+<tr><td>the line</td><td><kbd>x</kbd></td><td>again for more lines</td></tr>
+<tr><td>to end of line</td><td><kbd>gl</kbd></td><td>gl selects as it goes</td></tr>
+<tr><td>up to a character</td><td><kbd>t</kbd> + character</td><td><kbd>f</kbd> includes the character</td></tr>
+<tr><td>the paragraph</td><td><kbd>mp</kbd></td><td><kbd>map</kbd> adds the blank line</td></tr>
+<tr><td>inside [ ] ( ) " "</td><td><kbd>m</kbd> + the mark</td><td><kbd>ma</kbd> + the mark includes it</td></tr>
+<tr><td>the whole file</td><td><kbd>%</kbd></td><td></td></tr></table></div>`},say:`<p>Every edit is built the same way:</p><p>1. Select the thing.<br>2. If one key covers it, use that. If it takes several motions, or a goto that only moves the cursor (<kbd>gl</kbd>, <kbd>ge</kbd>, <kbd>gg</kbd>, <kbd>j</kbd>, <kbd>k</kbd>), press <kbd>v</kbd> first.<br>3. Verb last: <kbd>d</kbd> delete, <kbd>c</kbd> change, <kbd>y</kbd> copy.</p>
 <div class="tw"><table><tr><th>to act on</th><th>select with</th><th>note</th></tr>
 <tr><td>one character</td><td>nothing</td><td>the cursor already is one</td></tr>
 <tr><td>a word and its space</td><td><kbd>w</kbd></td><td>for deleting</td></tr>
@@ -568,13 +609,13 @@ const TUTORIAL=[
 <tr><td>the paragraph</td><td><kbd>mip</kbd></td><td><kbd>map</kbd> adds the blank line</td></tr>
 <tr><td>inside [ ] ( ) " "</td><td><kbd>mi</kbd> + the mark</td><td><kbd>ma</kbd> includes the marks</td></tr>
 <tr><td>the whole file</td><td><kbd>%</kbd></td><td></td></tr></table></div>`},
- {start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"g l",say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, but gotos do not select on the way. Try it bare.</p>`,
+ {hel:{say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, and in Hel it selects on the way.</p>`,after:`<p>Everything from the cursor to the end of the line is selected. A verb now would act on all of it.</p>`},start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"g l",say:`<p>Step 2 in practice. <kbd>g</kbd><kbd>l</kbd> goes to the end of the line, but gotos do not select on the way. Try it bare.</p>`,
   after:`<p>The cursor moved and the selection is still one character wide. A verb now would hit one character.</p>`},
- {start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"v g l d",say:`<p>Same line again. This time pin the anchor.</p>`,
+ {hel:{keys:"g l d",say:`<p>Same line again, this time with the verb.</p>`,after:`<p>No <kbd>v</kbd> needed. In Helix, <kbd>gl</kbd> only moves the cursor, so there you would press <kbd>v</kbd> first.</p>`},start:"Call the vendor⟦ ⟧(maybe next week?)",keys:"v g l d",say:`<p>Same line again. This time pin the anchor.</p>`,
   after:`<p>With <kbd>v</kbd> holding the anchor, the goto became a selection.</p>`},
 ]},
 {name:"Many cursors",steps:[
- {start:"⟦a⟧pples\npears\nplums",keys:"C",
+ {hel:{say:`<p>Verbs act on "the selection", and there can be more than one. Several cursors means the same edit in several places, which is how Hel does bulk edits.</p><p><kbd>C</kbd> copies the cursor onto the next line.</p>`},start:"⟦a⟧pples\npears\nplums",keys:"C",
   say:`<p>Verbs act on "the selection", and there can be more than one. Several selections means the same edit in several places, which is how Helix does bulk edits.</p><p><kbd>C</kbd> copies the cursor onto the next line.</p>`,
   after:`<p>Two cursors. The status line shows 2 sel.</p>`},
  {keys:"C",say:`<p>Once more.</p>`,after:`<p>Three cursors, one per line.</p>`},
@@ -582,10 +623,32 @@ const TUTORIAL=[
  {keys:",",say:`<p>The three cursors are still there, and Esc will not remove them.</p>`,after:`<p>The comma keeps only the primary selection. A comma separates items in a list; press it to keep just one.</p>`},
  {start:"⟦T⟧he draft is late.\nSend the draft.\nArchive the draft.",keys:"%",say:`<p>The other way to get many selections is to start big and narrow down. <kbd>%</kbd> selects the whole file.</p>`,after:`<p>One selection covering everything.</p>`},
  {keys:"s d r a f t Enter",say:`<p><kbd>s</kbd> keeps only the matches for a pattern inside the current selection.</p>`,after:`<p>Three selections, each a <code>draft</code>.</p>`},
- {keys:"c r e p o r t Esc",say:`<p>Any verb now runs three times.</p>`,after:`<p>That is find and replace in Helix: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mip</kbd> instead of <kbd>%</kbd>.</p>`},
+ {hel:{after:`<p>That is find and replace in Hel: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mp</kbd> instead of <kbd>%</kbd>.</p>`},keys:"c r e p o r t Esc",say:`<p>Any verb now runs three times.</p>`,after:`<p>That is find and replace in Helix: select everything, narrow to the matches, change. To limit it to one paragraph, start with <kbd>mip</kbd> instead of <kbd>%</kbd>.</p>`},
 ]},
 {name:"Names for the keys",steps:[
- {say:`<p>Most Helix keys are the first letter of a word. Four prefixes carry most of the load, and each has one meaning.</p>
+ {hel:{say:`<p>Most Hel keys are the first letter of a word. Three prefixes carry most of the load, and each has one meaning.</p>
+<div class="tw"><table><tr><th>prefix</th><th>say</th><th>then</th></tr>
+<tr><td><kbd>m</kbd></td><td>mark</td><td><kbd>w</kbd> word · <kbd>p</kbd> paragraph · a bracket or quote · <kbd>i</kbd> inside · <kbd>a</kbd> around · <kbd>m</kbd> matching bracket · <kbd>s</kbd> surround · <kbd>r</kbd> replace · <kbd>d</kbd> delete</td></tr>
+<tr><td><kbd>g</kbd></td><td>goto</td><td><kbd>h</kbd> far left · <kbd>l</kbd> far right · <kbd>s</kbd> start of text (all three select) · <kbd>g</kbd> top · <kbd>e</kbd> end · <kbd>w</kbd> word · <kbd>c</kbd> comment</td></tr>
+<tr><td><kbd>Alt</kbd></td><td>the sibling</td><td><kbd>;</kbd> flip ends · <kbd>&#96;</kbd> uppercase · <kbd>s</kbd> split on lines · <kbd>c</kbd> copy the cursor up</td></tr></table></div>
+<p style="margin-top:12px">Single keys worth a name:</p>
+<div class="tw"><table><tr><th>key</th><th>say</th></tr>
+<tr><td><kbd>w</kbd> <kbd>e</kbd> <kbd>b</kbd></td><td>word, end of word, back a word</td></tr>
+<tr><td><kbd>f</kbd> <kbd>t</kbd></td><td>find a character, till just before it</td></tr>
+<tr><td><kbd>x</kbd></td><td>extend to the line (x it out)</td></tr>
+<tr><td><kbd>v</kbd></td><td>extend: pin the anchor, like holding Shift</td></tr>
+<tr><td><kbd>;</kbd></td><td>a semicolon ends the selection</td></tr>
+<tr><td><kbd>,</kbd></td><td>a comma separates a list: keep one cursor</td></tr>
+<tr><td><kbd>%</kbd></td><td>100% of the file</td></tr>
+<tr><td><kbd>s</kbd></td><td>select within</td></tr>
+<tr><td><kbd>C</kbd></td><td>copy the cursor down</td></tr>
+<tr><td><kbd>d</kbd> <kbd>D</kbd></td><td>delete back (cut), delete forward (no copy)</td></tr>
+<tr><td><kbd>c</kbd> <kbd>y</kbd> <kbd>p</kbd></td><td>change, yank (copy), paste</td></tr>
+<tr><td><kbd>J</kbd></td><td>join lines</td></tr>
+<tr><td><kbd>u</kbd> <kbd>U</kbd></td><td>undo, and shifted: undo the undo</td></tr>
+<tr><td><kbd>&gt;</kbd> <kbd>&lt;</kbd></td><td>the bracket points the way the text moves, one column at a time</td></tr>
+<tr><td><kbd>:</kbd></td><td>M-x, run any command by name</td></tr>
+<tr><td><kbd>z</kbd><kbd>x</kbd></td><td>save</td></tr></table></div>`},say:`<p>Most Helix keys are the first letter of a word. Four prefixes carry most of the load, and each has one meaning.</p>
 <div class="tw"><table><tr><th>prefix</th><th>say</th><th>then</th></tr>
 <tr><td><kbd>m</kbd></td><td>match</td><td><kbd>i</kbd> inside · <kbd>a</kbd> around · <kbd>s</kbd> surround · <kbd>r</kbd> replace · <kbd>d</kbd> delete</td></tr>
 <tr><td><kbd>g</kbd></td><td>goto</td><td><kbd>h</kbd> far left · <kbd>l</kbd> far right · <kbd>s</kbd> start of text · <kbd>g</kbd> top · <kbd>e</kbd> end · <kbd>w</kbd> word · <kbd>.</kbd> last change</td></tr>
@@ -610,19 +673,312 @@ const TUTORIAL=[
 <tr><td><kbd>Ctrl-a</kbd> <kbd>Ctrl-x</kbd></td><td>add one, cross one off</td></tr></table></div>`},
 ]},
 ];
+const FLAV={helix:buildFlav(STAGES,TUTORIAL,'helix'),hel:buildFlav(STAGES,TUTORIAL,'hel')};
+/* ---------- Hel engine ----------
+   Hel follows Emacs: a cursor is a point between characters, with a mark when a region is active.
+   S.hc holds the cursors as {p, m} (0-based gaps, m null with no region), S.hp is the real cursor,
+   S.ext is Hel's extend flag (v). S.sels/S.primary are derived from them for drawing and goals.
+   Behaviour is ported from hel-20261116.626 and checked against it by tests/hel-engine.mjs. */
+const HWS=c=>c===' '||c==='\t'||c==='\f';
+const HNL=c=>c==='\n'||c==='\r';
+const HW=c=>c!==undefined&&/[\p{L}\p{N}']/u.test(c);            // [[:word:]] in text-mode: letters, digits, apostrophe
+const HP=c=>c!==undefined&&!HW(c)&&!HWS(c)&&!HNL(c);
+function hBol(t,p){return p<=0?0:t.lastIndexOf('\n',p-1)+1;}
+function hEol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i;}
+function hNextBol(t,p){const i=t.indexOf('\n',p);return i<0?t.length:i+1;}
+function helSelOf(c){if(c.m===null)return{a:c.p,h:c.p,pt:true};if(c.p>c.m)return{a:c.m,h:c.p-1};if(c.p<c.m)return{a:c.m-1,h:c.p};return{a:c.p,h:c.p,pt:true,act:true};}
+function helInit(S,cursors,primary){S.hc=cursors.map(c=>({p:c.point,m:c.mark}));S.hp=primary||0;S.ext=false;S.kill=[];S.hund=[];S.hred=[];S.lastVert=false;helSync(S);return S;}
+function helFromCursors(text,cursors,primary){return helInit(newState(text,[],0,'hel'),cursors,primary);}
+function helSync(S){const prim=S.hc[S.hp];S.hc.sort((x,y)=>x.p-y.p||(x.m??x.p)-(y.m??y.p));S.hp=Math.max(0,S.hc.indexOf(prim));S.sels=S.hc.map(helSelOf);S.primary=S.hp;}
+function helView(S){return{text:S.text,cursors:S.hc.map(c=>({point:c.p,mark:c.m})),primary:S.hp,state:S.mode==='insert'?'insert':S.ext?'extend':'normal'};}
+const hBeg=c=>c.m===null?c.p:Math.min(c.p,c.m), hEnd=c=>c.m===null?c.p:Math.max(c.p,c.m);
+const hReg=c=>c.m!==null&&c.m!==undefined;
+const hDir=c=>c.p<c.m?-1:1;
+function hEnsure(c,d){if(hReg(c)&&hDir(c)!==d){const x=c.p;c.p=c.m;c.m=x;}}
+function hSet(c,start,end,dir){if(dir&&((dir>0)!==(start<=end))){const x=start;start=end;end=x;}c.m=start;c.p=end;}
+// Merge cursors whose regions overlap or whose points coincide (Hel's :merge-selections).
+function helMerge(S){const prim=S.hc[S.hp];const cs=[...S.hc].sort((x,y)=>hBeg(x)-hBeg(y));const out=[];
+  for(const c of cs){const l=out[out.length-1];
+    if(l&&(hBeg(c)<hEnd(l)||(hBeg(c)===hBeg(l)&&hEnd(c)===hEnd(l)))){const b=Math.min(hBeg(l),hBeg(c)),e=Math.max(hEnd(l),hEnd(c));
+      if(hReg(l)||hReg(c)){const d=hReg(l)?hDir(l):hDir(c);hSet(l,b,e,d);}if(c===prim)S.hp=-2;continue;}
+    out.push(c);if(c===prim)S.hp=-1;}
+  S.hc=out;S.hp=Math.max(0,out.indexOf(prim));helSync(S);}
+// Replace text[from,to) with str; every cursor's point, mark and inactive mark move like Emacs markers.
+function hEdit(S,from,to,str){S.text=S.text.slice(0,from)+str+S.text.slice(to);const d=str.length-(to-from);
+  const mv=x=>x===null||x===undefined?x:x>=to&&to>from?x+d:x>from?(x<to?from:x+d):x;
+  for(const c of S.hc){c.p=mv(c.p);c.m=mv(c.m);if(c.im!==undefined)c.im=mv(c.im);}}
+function hLinewise(t,c,dir){if(!hReg(c)||c.m===c.p)return false;const b=hBeg(c),e=hEnd(c);
+  if(dir===undefined)return hBol(t,b)===b&&hBol(t,e)===e;
+  if(dir<=0)return hBol(t,b)===b&&hEol(t,b)<e;
+  return hBol(t,e)===e&&hBol(t,e-1)>=b;}
+function hFwdLine(t,p,n){let q=hBol(t,p);
+  if(n>0){for(let i=0;i<n;i++){if(q>=t.length)break;q=hNextBol(t,q);}}else{for(let i=0;i<-n;i++){if(q===0)break;q=hBol(t,q-1);}}return q;}
+function hCountLines(t,b,e){let n=0;for(let i=b;i<e;i++)if(t[i]==='\n')n++;if(e>b&&t[e-1]!=='\n')n++;return n;}
+function hExpandFull(t,c,dir){if(hLinewise(t,c))return false;
+  if(hReg(c)){const d=dir||hDir(c);hSet(c,hBol(t,hBeg(c)),hNextBol(t,hEnd(c)),d);}
+  else hSet(c,hBol(t,c.p),hNextBol(t,c.p),dir<0?-1:undefined);
+  return true;}
+function hExpandLine(t,c,count){const md=count<0?-1:1;if(hExpandFull(t,c,md))count-=md;
+  if(count){const rd=hDir(c);let end=hFwdLine(t,c.p,count);if(end===c.m)end=hFwdLine(t,end,md);
+    const nd=end<c.m?-1:1,start=rd!==nd?hFwdLine(t,c.m,-md):c.m;c.m=start;c.p=end;}
+  if(hCountLines(t,hBeg(c),hEnd(c))===1)hEnsure(c,-1);}
+// One step of hel--forward-word (big: hel--forward-WORD), or -1 for backward.
+function hWordStep(t,p,dir,big){const n=t.length,ch=q=>dir>0?t[q]:t[q-1],ok=q=>dir>0?q<n:q>0;
+  while(ok(p)&&HNL(ch(p)))p+=dir;
+  while(ok(p)&&HWS(ch(p)))p+=dir;
+  if(!ok(p)||ch(p)==='\n')return p;
+  const run=f=>{let q=p;while(ok(q)&&f(ch(q)))q+=dir;return q;};
+  if(big)return run(c=>!HWS(c)&&!HNL(c));
+  const q=run(HP);if(q!==p)return q;
+  return run(HW);}
+function hFwdThing(t,p,n,big){const dir=n<0?-1:1;for(let i=0;i<Math.abs(n);i++){const q=hWordStep(t,p,dir,big);if(q===p)break;p=q;}return p;}
+function hIndentOf(t,ls){let q=ls;while(t[q]===' '||t[q]==='\t')q++;return t.slice(ls,q);}
+function hPrevIndent(t,ls){let l=ls;while(l>0){l=hBol(t,l-1);if(hEol(t,l)>l+hIndentOf(t,l).length)return hIndentOf(t,l);if(l===0)break;}return'';}
+function hKill(S,strs){if(strs.length)S.kill.unshift(strs);}
+function hYank(S,i){const e=S.kill[0];return e?e[Math.min(i,e.length-1)]:null;}
+function hTransform(str,linewise){if(str&&(linewise!==str.endsWith('\n')))return linewise?str+'\n':str.replace(/[\r\n]+$/,'');return str;}
+function hFind(S,ch,kind){const t=S.text,re=new RegExp(ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),/[a-z]/.test(ch)?'i':'');
+  for(const c of S.hc){if(!S.ext)c.m=c.p;
+    if(kind==='f'||kind==='t'){let q=c.p;if(kind==='t'){if(q>=t.length)continue;q++;c.p=q;}
+      let i=-1;for(let j=q;j<t.length;j++)if(re.test(t[j])){i=j;break;}
+      if(i>=0)c.p=kind==='f'?i+1:i;}
+    else{let q=c.p;if(kind==='T'){if(q<=0)continue;q--;c.p=q;}
+      let i=-1;for(let j=q-1;j>=0;j--)if(re.test(t[j])){i=j;break;}
+      if(i>=0)c.p=kind==='F'?i:i+1;}}
+  if(S.ext)helMerge(S);}
+function hSnapOf(S){return{text:S.text,hc:S.hc.map(c=>({p:c.p,m:c.m})),hp:S.hp};}
+function hRestore(S,u){S.text=u.text;S.hc=u.hc.map(c=>({...c}));S.hp=u.hp;}
+function hCommit(S){if(S.pre&&!S.prePushed&&S.text!==S.pre.text){S.hund.push(S.pre);S.hred=[];S.prePushed=true;}}
+function hEnterInsert(S,was){S.mode='insert';S.insWas=was;S.insKind='other';for(const c of S.hc){c.im=c.m;c.m=null;}}
+// Hel's fine undo: a typing step ends where the kind of editing changes; one space belongs to the word after it.
+function hUndoKind(S,k){if(k==='Space')return S.insKind==='first-space'||S.insKind==='space'?'space':'first-space';return k.length===1?'typing':'other';}
+function hSplit(p,c){const typing=x=>x==='typing'||x==='first-space'||x==='space';
+  if(typing(p)&&!typing(c))return true;if(p==='first-space')return false;
+  const g=x=>x==='first-space'?'space':x;return g(p)!==g(c);}
+function helInsert(S,k){
+  if(k==='Esc'){S.mode='normal';for(const c of S.hc){if(S.insWas)c.m=c.im===undefined?null:c.im;delete c.im;}helSync(S);return;}
+  const kind=hUndoKind(S,k);if(hSplit(S.insKind,kind)){hCommit(S);S.pre=hSnapOf(S);S.prePushed=false;}S.insKind=kind;
+  for(let i=0;i<S.hc.length;i++){const c=S.hc[i],t=S.text;
+    if(k==='Backspace'){if(c.p>0)hEdit(S,c.p-1,c.p,'');continue;}
+    let str=k==='Space'?' ':k==='Enter'?'\n':k.length===1?k:null;if(str===null)continue;
+    if(k==='Enter'){const ind=hIndentOf(t,hBol(t,c.p));str+=ind;}
+    const at=c.p;hEdit(S,at,at,str);c.p=at+str.length;}
+  hCommit(S);helSync(S);}
+function helPending(S,k){const p=S.pending,n=S.pcount;S.pending=null;
+  if(k==='Esc'){S.count='';return;}const ch=k==='Space'?' ':k==='Enter'?'\n':k;if(ch.length!==1)return;
+  if('ftFT'.includes(p))return hFind(S,ch,p);
+  if(p==='r'){for(const c of S.hc){const t=S.text;
+      if(hReg(c)){const b=hBeg(c),e=hEnd(c);hEdit(S,b,e,t.slice(b,e).replace(/[^\n]/g,ch));}
+      else{const b=Math.max(0,c.p-n),save=c.p;hEdit(S,b,c.p,ch.repeat(c.p-b));c.p=save;}}return;}
+  if(p==='R'){for(const c of S.hc){const e=Math.min(S.text.length,c.p+n),save=c.p;hEdit(S,c.p,e,ch.repeat(e-c.p));c.p=save;}return;}
+  helPrefix(S,p,k,ch,n,S.phad);}
+function feedHel(S,k){S.keys++;
+  if(S.prompt){helPrompt(S,k);hCommit(S);helSync(S);return;}
+  if(S.mode==='insert'){helInsert(S,k);return;}
+  if(S.pending!==null){S.pre=hSnapOf(S);S.prePushed=false;helPending(S,k);hCommit(S);helSync(S);return;}
+  if(/^[1-9]$/.test(k)||(k==='0'&&S.count)){S.count+=k;return;}
+  const had=!!S.count,n=had?Math.min(parseInt(S.count,10),99):1;S.count='';
+  const vert=k==='j'||k==='k';if(!vert){S.lastVert=false;for(const c of S.hc)c.gl=false;}
+  S.pre=hSnapOf(S);S.prePushed=false;
+  const t=S.text,N=t.length,ext=S.ext,each=f=>{for(const c of S.hc)f(c);};
+  switch(k){
+    case'h':case'l':each(c=>{if(!ext)c.m=null;c.p=Math.max(0,Math.min(N,c.p+(k==='l'?n:-n)));});if(ext)helMerge(S);break;
+    case'j':case'k':{if(!S.lastVert)each(c=>{c.g=c.gl?Infinity:c.p-hBol(t,c.p);});S.lastVert=true;
+      each(c=>{if(ext&&hLinewise(t,c)){hExpandLine(t,c,k==='j'?n:-n);return;}if(!ext)c.m=null;
+        let ls=hBol(t,c.p);for(let i=0;i<n;i++){if(k==='j'){const nl=t.indexOf('\n',ls);if(nl<0||nl+1>N)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}}
+        c.p=Math.min(ls+c.g,hEol(t,ls));});if(ext)helMerge(S);break;}
+    case'w':case'W':each(c=>{let p=c.p;while(p<N&&HNL(t[p]))p++;const start=ext?c.m:p;let cnt=n;if(HWS(t[p]))cnt--;
+      p=hFwdThing(t,p,cnt,k==='W');while(p<N&&HWS(t[p]))p++;c.m=start;c.p=p;});if(ext)helMerge(S);break;
+    case'e':case'E':each(c=>{let p=c.p;while(p<N&&HNL(t[p]))p++;const start=ext?c.m:p;c.m=start;c.p=hFwdThing(t,p,n,k==='E');});if(ext)helMerge(S);break;
+    case'b':case'B':each(c=>{let p=c.p;while(p>0&&HNL(t[p-1]))p--;const start=ext?c.m:p;c.m=start;c.p=hFwdThing(t,p,-n,k==='B');});if(ext)helMerge(S);break;
+    case'f':case't':case'F':case'T':S.pending=k;S.pcount=n;break;
+    case'r':case'R':
+      if(k==='R'&&S.hc.some(hReg)){const strs=[];S.hc.forEach((c,i)=>{if(!hReg(c))return;const d=hDir(c),lw=hLinewise(S.text,c,d),b=hBeg(c);
+          hEdit(S,b,hEnd(c),'');const str=hTransform(hYank(S,i)??'',lw);hEdit(S,b,b,str);hSet(c,b,b+str.length,d);});S.ext=false;break;}
+      S.pending=k;S.pcount=n;break;
+    case'v':S.ext=!ext;if(S.ext)each(c=>{if(!hReg(c))c.m=c.p;});break;
+    case'Esc':if(ext)S.ext=false;else each(c=>{c.m=null;});break;
+    case';':each(c=>{if(ext)c.m=c.p;else c.m=null;});break;
+    case'A-;':each(c=>{if(hReg(c)){const x=c.p;c.p=c.m;c.m=x;}});break;
+    case'%':S.hc=[{p:0,m:N}];S.hp=0;break;
+    case'x':case'X':each(c=>hExpandLine(S.text,c,k==='x'?n:-n));helMerge(S);break;
+    case'd':case'D':{const strs=[];const prim0=S.hc[S.hp];S.hc.forEach(c=>{if(hReg(c)){const b=hBeg(c),e=hEnd(c);strs.push(S.text.slice(b,e));hEdit(S,b,e,'');c.p=b;c.m=c===prim0?null:b;}
+        else if(k==='d'){const b=Math.max(0,c.p-n);hEdit(S,b,c.p,'');}else hEdit(S,c.p,Math.min(S.text.length,c.p+n),'');});
+      if(k==='d')hKill(S,strs);S.ext=false;helMerge(S);break;}
+    case'y':if(hReg(S.hc[S.hp])&&S.hc[S.hp].m!==S.hc[S.hp].p){hKill(S,S.hc.filter(c=>hReg(c)&&c.m!==c.p).map(c=>S.text.slice(hBeg(c),hEnd(c))));S.ext=false;}break;
+    case'p':case'P':{if(!S.kill.length)break;const dir=k==='p'?1:-1;S.hc.forEach((c,i)=>{const rd=hReg(c)?hDir(c):1;let lw=false;
+        if(hReg(c)){hEnsure(c,dir);lw=hLinewise(S.text,c,dir);}const str=hTransform(hYank(S,i),lw),at=c.p;hEdit(S,at,at,str);hSet(c,at,at+str.length,rd);});S.ext=false;break;}
+    case'c':{const was=S.hc.some(hReg);S.hc.forEach(c=>{const t2=S.text;
+        if(hReg(c)){const lw=hLinewise(t2,c),b=hBeg(c);hKill(S,[t2.slice(b,hEnd(c))]);hEdit(S,b,hEnd(c),'');c.p=b;c.m=b;
+          if(lw){hEdit(S,b,b,'\n');c.p=b;}}
+        else if(c.p>hBol(t2,c.p))hEdit(S,c.p-1,c.p,'');});
+      hEnterInsert(S,was);break;}
+    case'i':{const was=S.hc.some(hReg);each(c=>hEnsure(c,-1));hEnterInsert(S,was);break;}
+    case'a':{const was=S.hc.some(hReg);each(c=>{if(hReg(c)){hEnsure(c,1);if(hLinewise(S.text,c))c.p--;}});hEnterInsert(S,was);break;}
+    case'I':case'A':{let was=S.hc.some(hReg);const seen=new Set();S.hc=S.hc.filter(c=>{const l=hBol(t,c.p);if(seen.has(l))return c===S.hc[S.hp];seen.add(l);return true;});
+      each(c=>{if(k==='I'){let q=hBol(t,c.p);while(HWS(t[q]))q++;c.p=q;was=true;}else c.p=hEol(t,c.p);c.m=c.p;});hEnterInsert(S,was);break;}
+    case'o':case'O':{const was=S.hc.some(hReg);S.hc.forEach(c=>{const t2=S.text;
+        if(k==='o'){if(hReg(c))hEnsure(c,1);const at=hLinewise(t2,c)?c.p-1:hEol(t2,c.p);hEdit(S,at,at,'\n');const ind=hIndentOf(S.text,hBol(S.text,at));hEdit(S,at+1,at+1,ind);c.p=at+1+ind.length;}
+        else{if(hReg(c))hEnsure(c,-1);const ls=hBol(t2,c.p);hEdit(S,ls,ls,'\n');const ind=hPrevIndent(S.text,ls);hEdit(S,ls,ls,ind);c.p=ls+ind.length;}
+        c.m=c.p;});
+      hEnterInsert(S,was);break;}
+    case'g':case'm':case'[':case']':S.pending=k;S.pcount=n;S.phad=had;break;
+    case'G':{S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!ext)c.m=null;c.p=had?hFwdLine(t,0,n-1):N;break;}
+    case'/':case'?':case's':case'S':S.prompt={kind:k,buf:''};break;
+    case'K':case'A-K':if(S.hc.length>1)S.prompt={kind:k,buf:''};break;
+    case'n':case'N':hSearch(S,k==='n'?1:-1);break;
+    case'*':case'A-*':hStar(S,k==='*');break;
+    case'C':case'A-c':hCopyDown(S,k==='C'?1:-1,n);break;
+    case',':if(S.hc.length>1){S.hc=[S.hc[S.hp]];S.hp=0;}break;
+    case'A-s':hSplitLines(S);break;
+    case'_':hTrim(S);break;
+    case'J':hJoin(S);break;
+    case'>':case'<':hIndent(S,k==='>'?1:-1,n);break;
+    case'`':hCase(S,x=>x.toLowerCase(),n);break;
+    case'A-`':hCase(S,x=>x.toUpperCase(),n);break;
+    case'~':hCase(S,hInvert,n,'one');break;
+    case'u':if(S.hund.length){S.hred.push(hSnapOf(S));hRestore(S,S.hund.pop());S.ext=false;}S.pre=null;break;
+    case'U':if(S.hred.length){S.hund.push(hSnapOf(S));hRestore(S,S.hred.pop());each(c=>{if(c.m===null)c.m=c.p;});}S.pre=null;break;
+  }
+  hCommit(S);helSync(S);}
+// --- Hel: things for m (mark), surround, search and multiple cursors ---
+const HOPEN='([{',HCLOSE=')]}';
+function hRunAt(t,p,big){ // bounds of the word (or punctuation run, or WORD) at the point
+  const cls=c=>c===undefined||HNL(c)||HWS(c)?null:big?'W':HW(c)?'w':'p';
+  let k=cls(t[p]);if(!k){k=cls(t[p-1]);if(!k)return null;}
+  let b=p,e=p;while(b>0&&cls(t[b-1])===k)b--;while(e<t.length&&cls(t[e])===k)e++;return[b,e];}
+const hBlank=(t,ls)=>/^[ \t]*$/.test(t.slice(ls,hEol(t,ls)));
+function hParaAt(t,p){let ls=hBol(t,p);const blank=hBlank(t,ls);let b=ls;
+  while(b>0){const pl=hBol(t,b-1);if(hBlank(t,pl)!==blank)break;b=pl;}
+  let e=hNextBol(t,ls);while(e<t.length&&hBlank(t,e)===blank)e=hNextBol(t,e);return[b,e,blank];}
+function hParaInner(t,p,n){const[b,e0]=hParaAt(t,p);let e=e0;for(let i=1;i<n&&e<t.length;i++){if(hParaAt(t,e)[2])e=hParaAt(t,e)[1];if(e<t.length)e=hParaAt(t,e)[1];}return[b,e];}
+function hPairAt(t,p,ch){ // inner bounds [b,e) of the pair around p; null if none
+  const oi=HOPEN.indexOf(ch),ci=HCLOSE.indexOf(ch),i=oi>=0?oi:ci;
+  if(i>=0){const op=HOPEN[i],cl=HCLOSE[i];let d=0,o=-1;for(let j=p-1;j>=0;j--){if(t[j]===cl)d++;else if(t[j]===op){if(d===0){o=j;break;}d--;}}
+    if(o<0)return null;d=0;for(let j=o+1;j<t.length;j++){if(t[j]===op)d++;else if(t[j]===cl){if(d===0)return[o+1,j];d--;}}return null;}
+  if(ch==='<'||ch==='>'){const o=t.lastIndexOf('<',p-1),c=t.indexOf('>',p);return o<0||c<0?null:[o+1,c];}
+  const ls=hBol(t,p),le=hEol(t,p),o=t.lastIndexOf(ch,p-1),c=t.indexOf(ch,p);
+  if(o<ls||c<0||c>=le)return null;return[o+1,c];}
+function hMarkThing(S,c,kind,obj,n){const t=S.text;let r=null;
+  if(obj==='w'||obj==='W'){r=hRunAt(t,c.p,obj==='W');if(r&&kind==='a'){let e=r[1];while(HWS(t[e]))e++;if(e>r[1])r=[r[0],e];else{let b=r[0];while(b>0&&HWS(t[b-1]))b--;r=[b,r[1]];}}}
+  else if(obj==='p'){r=hParaInner(t,c.p,n);if(kind==='a'){let e=r[1];while(e<t.length&&hBlank(t,e))e=hNextBol(t,e);if(e>r[1])r=[r[0],e];}}
+  else if(obj.length===1){r=hPairAt(t,c.p,obj);if(r&&kind==='a')r=[r[0]-1,r[1]+1];}
+  if(r)hSet(c,r[0],r[1]);}
+function hMatchItem(S,c){const t=S.text,p=c.p;if(!S.ext)c.m=null;
+  const fwd=q=>{const i=HOPEN.indexOf(t[q]);let d=0;for(let j=q;j<t.length;j++){if(t[j]===HOPEN[i])d++;else if(t[j]===HCLOSE[i]){d--;if(d===0)return j+1;}}return null;};
+  if(HOPEN.includes(t[p])){const r=fwd(p);if(r!==null)c.p=r;return;}
+  if(p>0&&HCLOSE.includes(t[p-1])){const i=HCLOSE.indexOf(t[p-1]);let d=0;for(let j=p-1;j>=0;j--){if(t[j]===HCLOSE[i])d++;else if(t[j]===HOPEN[i]){d--;if(d===0){c.p=j;return;}}}return;}
+  let best=null;for(const o of HOPEN){const r=hPairAt(t,p,o);if(r&&(!best||r[0]>best[0]))best=r;}if(best)c.p=best[1]+1;}
+function hSurroundPair(ch){const i=HOPEN.indexOf(ch),j=HCLOSE.indexOf(ch);
+  if(i>=0)return[ch+' ',' '+HCLOSE[i]];if(j>=0)return[HOPEN[j],ch];if(ch==='<'||ch==='>')return['<','>'];return[ch,ch];}
+function hSurround(S,ch){S.ext=false;for(const c of S.hc){const[o,cl]=hSurroundPair(ch);const b=hBeg(c),e=hEnd(c),d=hReg(c)?hDir(c):1;
+  hEdit(S,e,e,cl);hEdit(S,b,b,o);hSet(c,b+o.length,e+o.length,d);}}
+function hSurroundEdit(S,ch,to){for(const c of S.hc){const r=hPairAt(S.text,c.p,ch);if(!r)continue;const np=to?hSurroundPair(to).map(s=>s.trim()||s):['',''];
+  const keep={p:c.p,m:c.m};hEdit(S,r[1],r[1]+1,np[1]);hEdit(S,r[0]-1,r[0],np[0]);}}
+function hFold(src){return/[A-Z]/.test(src)?'':'i';}
+function hMatches(S,src){let re;try{re=new RegExp(src,'g'+hFold(src));}catch(e){return null;}const ms=[];let m;
+  while((m=re.exec(S.text))){if(!m[0].length){re.lastIndex++;continue;}ms.push([m.index,m.index+m[0].length]);}return ms;}
+function hSearch(S,dir){if(!S.search)return;const ms=hMatches(S,S.search);if(!ms||!ms.length)return;const c=S.hc[S.hp],q=dir>0?hEnd(c):hBeg(c);
+  const pick=dir>0?(ms.find(x=>x[0]>=q&&!(x[0]===hBeg(c)&&x[1]===hEnd(c)))||ms[0]):([...ms].reverse().find(x=>x[1]<=q&&!(x[0]===hBeg(c)&&x[1]===hEnd(c)))||ms[ms.length-1]);
+  if(S.ext)c.p=dir>0?pick[1]:pick[0];else hSet(c,pick[0],pick[1]);}
+function hStar(S,bounds){const c=S.hc[S.hp];if(!hReg(c))return;const t=S.text,b=hBeg(c),e=hEnd(c);let src=t.slice(b,e).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(bounds){if(HW(t[b])&&!HW(t[b-1]))src='\\b'+src;if(HW(t[e-1])&&!HW(t[e]))src+='\\b';}S.search=src;}
+function hSelectIn(S,src,complement){const out=[];let re;try{re=new RegExp(src,'g'+hFold(src));}catch(e){return;}
+  for(const c of S.hc){if(!hReg(c))continue;const b=hBeg(c),e=hEnd(c),sub=S.text.slice(b,e);let m,last=0;re.lastIndex=0;
+    while((m=re.exec(sub))){if(!m[0].length){re.lastIndex++;continue;}if(complement){if(m.index>last)out.push({p:b+m.index,m:b+last});last=m.index+m[0].length;}else out.push({p:b+m.index+m[0].length,m:b+m.index});}
+    if(complement&&last<sub.length)out.push({p:e,m:b+last});}
+  if(out.length){S.hc=out;S.hp=0;}}
+function hKeep(S,src,remove){if(S.hc.length<2)return;let re;try{re=new RegExp(src,hFold(src));}catch(e){return;}
+  const prim=S.hc[S.hp];const keep=S.hc.filter(c=>re.test(S.text.slice(hBeg(c),hEnd(c)))!==remove);if(!keep.length)return;
+  S.hc=keep;S.hp=keep.includes(prim)?keep.indexOf(prim):keep.length-1;}
+function hCopyDown(S,dir,n){const t=S.text,col=q=>q-hBol(t,q);const add=[];let newPrim=null;
+  for(const c of S.hc){let cur={p:c.p,m:c.m};for(let i=0;i<n;i++){let nxt=null;
+      if(!hReg(cur)){const cc=col(cur.p);let ls=hBol(t,cur.p);for(;;){if(dir>0){const nl=t.indexOf('\n',ls);if(nl<0)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}
+          if(hEol(t,ls)-ls>=cc){nxt={p:ls+cc,m:null};break;}if(ls>=t.length)break;}}
+      else{const b=hBeg(cur),e=hEnd(cur),bc=col(b),ec=col(e);if(hBol(t,b)===hBol(t,e)){let ls=hBol(t,b);for(;;){if(dir>0){const nl=t.indexOf('\n',ls);if(nl<0)break;ls=nl+1;}else{if(ls===0)break;ls=hBol(t,ls-1);}
+          if(hEol(t,ls)-ls>=ec){nxt=hDir(cur)<0?{p:ls+bc,m:ls+ec}:{p:ls+ec,m:ls+bc};break;}if(ls>=t.length)break;}}}
+      if(!nxt||S.hc.some(x=>x.p===nxt.p)||add.some(x=>x.p===nxt.p))break;add.push(nxt);cur=nxt;}
+    if(c===S.hc[S.hp]&&add.length)newPrim=add[add.length-1];}
+  S.hc.push(...add);if(newPrim)S.hp=S.hc.indexOf(newPrim);helMerge(S);}
+function hSplitLines(S){const out=[];let prim=0;S.ext=false;
+  S.hc.forEach((c,i)=>{if(!hReg(c)||c.m===c.p){out.push(c);return;}const t=S.text,b=hBeg(c),e=hEnd(c);let s=b;
+    while(s<e){const le=Math.min(hEol(t,s),e);if(le>s||s===b)out.push({p:le,m:s});s=le+1;}});
+  S.hc=out;S.hp=out.length-1;}
+function hTrim(S){for(const c of S.hc){if(!hReg(c))continue;const t=S.text,ws=ch=>ch===' '||ch==='\t'||HNL(ch);let b=hBeg(c),e=hEnd(c);
+  while(b<e&&ws(t[b]))b++;while(e>b&&ws(t[e-1]))e--;hSet(c,b,e,hDir(c));}}
+function hJoin(S){for(const c of S.hc){const t0=S.text,reg=hReg(c);const keep={p:c.p,m:c.m};
+  let cnt=reg?hCountLines(t0,hBeg(c),hEnd(c)):1;if(cnt>1)cnt--;let q=reg?hBeg(c):c.p;
+  for(let i=0;i<cnt;i++){const t=S.text,nl=t.indexOf('\n',q);if(nl<0||nl+1>=t.length)break;let a=nl,b=nl+1;while(a>hBol(t,nl)&&HWS(t[a-1]))a--;while(HWS(t[b]))b++;
+    const join=(a===hBol(t,nl)||t[b]==='\n'||b>=t.length||t[b]===')')?'':' ';const save=c.p;hEdit(S,a,b,join);q=a;}}}
+function hIndent(S,dir,n){for(const c of S.hc){const t=S.text;let b,e;
+  if(hReg(c)){b=hBol(t,hBeg(c));e=hEnd(c);if(!hLinewise(t,c)){e=hNextBol(t,hEnd(c));}}else{b=hBol(t,c.p);e=hNextBol(t,c.p);}
+  const lines=[];for(let l=b;l<e&&l<S.text.length;l=hNextBol(S.text,l))lines.push(l);
+  for(const l0 of lines.reverse()){const t2=S.text,l=l0;if(dir>0){if(hEol(t2,l)>l)hEdit(S,l,l,' '.repeat(n));}else{let k=0;while(k<n&&t2[l+k]===' ')k++;if(k)hEdit(S,l,l+k,'');}}}
+  if(S.hc.some(hReg))S.ext=false;}
+function hCase(S,fn,n,bare){for(const c of S.hc){const t=S.text,save={p:c.p,m:c.m};
+  if(hReg(c)){const b=hBeg(c),e=hEnd(c);hEdit(S,b,e,fn(t.slice(b,e)));c.p=save.p;c.m=save.m;}
+  else{const e=Math.min(t.length,c.p+(bare==='one'?1:n));const s=c.p;hEdit(S,s,e,fn(t.slice(s,e)));c.p=bare==='one'?e:s;}}}
+const hInvert=x=>[...x].map(ch=>ch===ch.toUpperCase()?ch.toLowerCase():ch.toUpperCase()).join('');
+function hComment(S){for(const c of S.hc){if(!hReg(c))continue;const t=S.text,b=hBol(t,hBeg(c));let e=hEnd(c);if(hBol(t,e)===e&&e>b)e--;
+  const ls=[];for(let l=b;l<=e&&l<t.length;l=hNextBol(t,l)){if(!hBlank(t,l))ls.push(l);if(hEol(t,l)>=e)break;}
+  const ind=l=>{let q=l;while(HWS(t[q]))q++;return q;};const all=ls.every(l=>t[ind(l)]==='#');
+  const keep={p:c.p,m:c.m};
+  if(all){for(const l of ls.reverse()){const q=ind(l);hEdit(S,q,q+(S.text[q+1]===' '?2:1),'');}}
+  else{const m=Math.min(...ls.map(l=>ind(l)-l));for(const l of ls.reverse())hEdit(S,l+m,l+m,'# ');}}}
+function hBlankLine(S,below,n){for(const c of S.hc){const t=S.text;if(below){const save={p:c.p,m:c.m};const at=hNextBol(t,hReg(c)?hEnd(c)-(hLinewise(t,c,1)?1:0):c.p);hEdit(S,at,at,'\n'.repeat(n));c.p=save.p;c.m=save.m;}
+  else{const at=hBol(t,hReg(c)?hBeg(c):c.p);hEdit(S,at,at,'\n'.repeat(n));}}}
+function helPrompt(S,k){const P=S.prompt;
+  if(k==='Esc'){S.prompt=null;return;}
+  if(k==='Backspace'){P.buf=P.buf.slice(0,-1);return;}
+  if(k==='Space'){P.buf+=' ';return;}
+  if(k.length===1){P.buf+=k;return;}
+  if(k!=='Enter')return;
+  S.prompt=null;if(!P.buf)return;S.pre=hSnapOf(S);S.prePushed=false;
+  if(P.kind==='/'||P.kind==='?'){S.search=P.buf;hSearch(S,P.kind==='/'?1:-1);}
+  else if(P.kind==='s')hSelectIn(S,P.buf,false);
+  else if(P.kind==='S')hSelectIn(S,P.buf,true);
+  else if(P.kind==='K'||P.kind==='A-K')hKeep(S,P.buf,P.kind==='A-K');
+  helSync(S);}
+// Keys after a prefix (g, m, [, ]) in Hel.
+function helPrefix(S,p,k,ch,n,had){const t=S.text,N=t.length,each=f=>{for(const c of S.hc)f(c);};
+  if(p==='g'){
+    if(k==='g'){S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!S.ext)c.m=null;if(had){c.p=Math.floor(N*n/10);c.p=hNextBol(t,c.p);}else c.p=0;}
+    else if(k==='e'){S.hc=[S.hc[S.hp]];S.hp=0;const c=S.hc[0];if(!S.ext)c.m=null;c.p=N;}
+    else if(k==='h'||k==='s'||k==='l'){each(c=>{const start=S.ext?c.m:c.p;let q;if(k==='h')q=hBol(t,c.p);else if(k==='l'){q=hEol(t,c.p);c.gl=true;}else{q=hBol(t,c.p);while(HWS(t[q]))q++;}c.m=start;c.p=q;});helMerge(S);}
+    else if(k==='c')hComment(S);
+    else if(k==='u')hCase(S,x=>x.toLowerCase(),n);
+    else if(k==='U')hCase(S,x=>x.toUpperCase(),n);
+    else if(k===';')each(c=>{if(hReg(c)){const x=c.p;c.p=c.m;c.m=x;}});
+    return;}
+  if(p===']'||p==='['){if(k==='Space')hBlankLine(S,p===']',n);return;}
+  if(p==='m'||p==='mi'||p==='ma'){
+    if(/^[0-9]$/.test(k)){S.count+=k;S.pending=p;return;}
+    const cnt=S.count?parseInt(S.count,10):n;S.count='';
+    if(p==='m'){if(k==='i'||k==='a'){S.pending='m'+k;S.pcount=cnt;return;}
+      if(k==='m'){each(c=>hMatchItem(S,c));return;}
+      if(k==='s'||k==='d'||k==='r'){S.pending='m'+k;return;}}
+    const kind=p==='ma'?'a':'i',obj=ch==='.'?'s':ch;
+    if(obj==='s'){each(c=>{const ls=hBol(t,c.p);hSet(c,ls,hEol(t,c.p));});helMerge(S);return;}
+    each(c=>hMarkThing(S,c,kind,obj,cnt));helMerge(S);return;}
+  if(p==='ms')return hSurround(S,ch);
+  if(p==='md')return hSurroundEdit(S,ch,null);
+  if(p==='mr'){S.pending='mr:'+ch;return;}
+  if(p.startsWith('mr:'))return hSurroundEdit(S,p[3],ch);}
 /*ENGINE-END*/
 
-const ALL=STAGES.flatMap(s=>s.drills);
+const cur=()=>FLAV[app.flavor];
 const KEY='helix-reps-v2';
 const store={data:{stars:{},sprint:0,all:false},
   load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r)Object.assign(this.data,r);}catch(e){}},
   save(){try{localStorage.setItem(KEY,JSON.stringify(this.data));}catch(e){}}};
 store.load();
+// Helix progress stays at the top level (as saved before Hel existed); Hel's lives under store.data.hel.
+function prog(){if(app.flavor!=='hel')return store.data;return store.data.hel=store.data.hel||{stars:{},sprint:0,tut:{}};}
 
 const $=id=>document.getElementById(id);
 const card=$('card');
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const show=k=>k==='Enter'?'⏎':k==='Backspace'?'⌫':k.startsWith('A-')?'Alt-'+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k;
+const show=k=>k==='Enter'?'⏎':k==='Backspace'?'⌫':k.startsWith('A-')?(app.flavor==='hel'?'M-':'Alt-')+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k;
 const kbds=ks=>ks.map(k=>'<kbd>'+esc(show(k))+'</kbd>').join(' ');
 const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 
@@ -636,24 +992,30 @@ const DRILLDOC={wd:'mov',d:'chg',ec:'chg',vwwd:'selmode',semi:'sel',A:'chg',I:'c
  CCi:'sel',check:'sel',quote:'sel','%s':'sel',alts:'sel',gd:'sel',comma:'sel',cmt:'sel',uncmt:'sel',value:'goto',quoted:'textobj',indent:'chg',dedent:'chg',incr:'chg',dupblock:'textobj',
  'r-redo':'chg','r-w':'cmds','r-file':'space','r-buf':'space','r-grep':'space','r-clipy':'space','r-clipp':'space','r-reflow':'cmds','r-gw':'goto','r-gdot':'goto','r-para':'unimp','r-rec':'chg','r-play':'chg','r-altd':'chg','r-pal':'space'};
 const TUTDOC=['mov','selmode','sel','chg','textobj','keymap','sel','keymap'];
-const docLink=k=>{const d=DOCS[k]||DOCS.keymap;return'<a class="link doc" href="'+DOC+d[1]+'" target="_blank" rel="noopener">Helix docs: '+esc(d[0])+' ↗</a>';};
-const app={mode:'ladder',d:null,S:null,solved:false,peeked:false,tape:[],typed:[],misses:0,lastStars:0,flash:'',wipeArmed:false,
+const HELDOC='https://github.com/helheim-emacs/hel/blob/main/docs/keybindings.org';
+const docLink=k=>{if(app.flavor==='hel')return'<a class="link doc" href="'+HELDOC+'" target="_blank" rel="noopener">Hel docs: Keybindings ↗</a>';const d=DOCS[k]||DOCS.keymap;return'<a class="link doc" href="'+DOC+d[1]+'" target="_blank" rel="noopener">Helix docs: '+esc(d[0])+' ↗</a>';};
+const modeTag=S=>S.flavor==='hel'?(S.mode==='insert'?'INS':S.ext?'EXT':'NOR'):({normal:'NOR',insert:'INS',select:'SEL'}[S.mode]);
+const COPY={helix:{sub:'Helix practice for people who mostly edit Markdown, with some YAML and config files. Needs a hardware keyboard.',
+  credit:'Bindings follow the default keymap in the <a class="link" href="https://docs.helix-editor.com/keymap.html" target="_blank" rel="noopener">Helix docs</a>. Not affiliated with the Helix project.',native:'hx native',hx:'hx'},
+ hel:{sub:'Hel practice for Helix users moving to Emacs, editing Markdown, YAML and config files. Needs a hardware keyboard.',
+  credit:'Bindings follow Hel\'s default keymap (<a class="link" href="'+HELDOC+'" target="_blank" rel="noopener">keybindings</a>). Not affiliated with Hel or Helix.',native:'Hel native',hx:'hel'}};
+const app={flavor:'helix',mode:'ladder',d:null,S:null,solved:false,peeked:false,tape:[],typed:[],misses:0,lastStars:0,flash:'',wipeArmed:false,
   sprint:{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null,end:0}};
 
-function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=STAGES[i-1].drills;return p.filter(d=>store.data.stars[d.id]).length>=Math.ceil(p.length*.6);}
+function unlocked(i){if(i===0||store.data.all)return true;if(!unlocked(i-1))return false;const p=cur().stages[i-1].drills;return p.filter(d=>prog().stars[d.id]).length>=Math.ceil(p.length*.6);}
 function load(d){app.d=d;app.solved=false;app.peeked=false;app.tape=[];app.typed=[];app.misses=0;
-  app.S=d.recall?null:newState(d.text,d.sels,d.primary);}
-function firstOpen(si){const ds=STAGES[si].drills;return ds.find(d=>!store.data.stars[d.id])||ds[0];}
-function nextDrill(){const d=app.d,ds=STAGES[d.si].drills;
+  app.S=d.recall?null:newState(d.text,d.sels,d.primary,app.flavor);}
+function firstOpen(si){const ds=cur().stages[si].drills;return ds.find(d=>!prog().stars[d.id])||ds[0];}
+function nextDrill(){const d=app.d,ds=cur().stages[d.si].drills;
   if(d.di+1<ds.length)return load(ds[d.di+1]);
-  if(d.si+1<STAGES.length&&unlocked(d.si+1))return load(STAGES[d.si+1].drills[0]);
+  if(d.si+1<cur().stages.length&&unlocked(d.si+1))return load(cur().stages[d.si+1].drills[0]);
   load(firstOpen(d.si));}
-function pool(){return ALL.filter(d=>unlocked(d.si));}
-function sprintPick(){const p=pool().filter(d=>d!==app.d);load(p[Math.floor(Math.random()*p.length)]||ALL[0]);}
+function pool(){return cur().all.filter(d=>unlocked(d.si));}
+function sprintPick(){const p=pool().filter(d=>d!==app.d);load(p[Math.floor(Math.random()*p.length)]||cur().all[0]);}
 function sprintReset(){const s=app.sprint;clearInterval(s.timer);Object.assign(s,{on:false,over:false,left:60,score:0,streak:0,count:0,timer:null});app.flash='';sprintPick();}
 function sprintStart(){const s=app.sprint;s.on=true;s.end=Date.now()+60000;
   s.timer=setInterval(()=>{s.left=Math.max(0,Math.ceil((s.end-Date.now())/1000));
-    if(s.left<=0){clearInterval(s.timer);s.on=false;s.over=true;if(s.score>store.data.sprint){store.data.sprint=s.score;store.save();}}
+    if(s.left<=0){clearInterval(s.timer);s.on=false;s.over=true;if(s.score>prog().sprint){prog().sprint=s.score;store.save();}}
     render();},250);}
 
 function complete(){const d=app.d;let st;
@@ -664,28 +1026,28 @@ function complete(){const d=app.d;let st;
   if(app.mode==='sprint'){const s=app.sprint;const gain=(st===3?150:100)+10*s.streak;s.score+=gain;s.streak++;s.count++;
     app.flash='+'+gain+'  '+d.keys.map(show).join(' ');sprintPick();return;}
   app.solved=true;
-  if(st>(store.data.stars[d.id]||0)){store.data.stars[d.id]=st;store.save();}
+  if(st>(prog().stars[d.id]||0)){prog().stars[d.id]=st;store.save();}
 }
 app.tut={li:0,si:0,idx:0,S:null,miss:false,end:false};
-function tutLoad(li,si){const T=app.tut;T.li=li;T.si=si;T.idx=0;T.miss=false;T.end=false;const st=TUTORIAL[li].steps[si];
-  if(st.start){const p=parse(st.start);T.S=newState(p.text,p.sels);}else if(si===0)T.S=null;}
-function tutKey(k){const T=app.tut,L=TUTORIAL[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[];
+function tutLoad(li,si){const T=app.tut;T.li=li;T.si=si;T.idx=0;T.miss=false;T.end=false;const st=cur().tutorial[li].steps[si];
+  if(st.start){const p=parse(st.start);T.S=newState(p.text,p.sels,0,app.flavor);}else if(si===0)T.S=null;}
+function tutKey(k){const T=app.tut,L=cur().tutorial[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[];
   if(T.end){if(k==='Enter'){app.mode='ladder';load(firstOpen(0));}return;}
   if(k==='Tab'){tutLoad(T.li,0);return;}
   if(T.idx<keys.length){if(k===keys[T.idx]){feed(T.S,k);T.idx++;T.miss=false;}else T.miss=true;return;}
   if(k!=='Enter')return;
   if(T.si+1<L.steps.length)return tutLoad(T.li,T.si+1);
-  store.data.tut=store.data.tut||{};store.data.tut[T.li]=true;store.save();
-  if(T.li+1<TUTORIAL.length)tutLoad(T.li+1,0);else T.end=true;}
-function tutNav(){const done=store.data.tut||{};
-  return TUTORIAL.map((L,li)=>'<div class="stage'+(app.tut.li===li&&!app.tut.end?' on':'')+'"><button class="stage-h" data-l="'+li+'"><span>'+(li+1)+'. '+esc(L.name)+'</span><span class="ok">'+(done[li]?'✓':'')+'</span></button></div>').join('');}
+  prog().tut=prog().tut||{};prog().tut[T.li]=true;store.save();
+  if(T.li+1<cur().tutorial.length)tutLoad(T.li+1,0);else T.end=true;}
+function tutNav(){const done=prog().tut||{};
+  return cur().tutorial.map((L,li)=>'<div class="stage'+(app.tut.li===li&&!app.tut.end?' on':'')+'"><button class="stage-h" data-l="'+li+'"><span>'+(li+1)+'. '+esc(L.name)+'</span><span class="ok">'+(done[li]?'✓':'')+'</span></button></div>').join('');}
 function renderTut(){const T=app.tut,hint='<div class="focus-hint">Click here to focus, then type.</div>';
   if(T.end){card.innerHTML='<div class="eyebrow"><span>Tutorial complete</span></div><h2 class="task">Select, then act. When one motion is not enough, hold the anchor with v.</h2><div class="next">Press <kbd>Enter</kbd> to start the Ladder.</div>'+hint;return;}
-  const L=TUTORIAL[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[],done=T.idx>=keys.length,S=T.S;
-  let h='<div class="eyebrow"><span>Lesson '+(T.li+1)+' of '+TUTORIAL.length+' · '+esc(L.name)+'</span><span>step '+(T.si+1)+' of '+L.steps.length+'</span></div>';
+  const L=cur().tutorial[T.li],st=L.steps[T.si],keys=st.keys?st.keys.split(' '):[],done=T.idx>=keys.length,S=T.S;
+  let h='<div class="eyebrow"><span>Lesson '+(T.li+1)+' of '+cur().tutorial.length+' · '+esc(L.name)+'</span><span>step '+(T.si+1)+' of '+L.steps.length+'</span></div>';
   h+='<div class="say">'+st.say+'</div>';
   const tdoc='<div class="next">'+docLink(TUTDOC[T.li])+'</div>';
-  if(S)h+='<section class="pane"><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div><div class="statusline"><span class="modetag">'+({normal:'NOR',insert:'INS',select:'SEL'}[S.mode])+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel</span></div></section>';
+  if(S)h+='<section class="pane"><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div><div class="statusline"><span class="modetag">'+modeTag(S)+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel</span></div></section>';
   if(keys.length)h+='<div class="prompt"><span class="lab">'+(done?'Pressed':'Press')+'</span>'+keys.map((k,i)=>'<kbd class="'+(i<T.idx?'hit':i===T.idx?'nextk':'')+'">'+esc(show(k))+'</kbd>').join('')+(T.miss?'<span class="misskey">Not that key.</span>':'')+'</div>';
   if(done){if(st.after)h+='<div class="say after">'+st.after+'</div>';h+='<div class="next"><kbd>Enter</kbd> continue · <kbd>Tab</kbd> restart lesson</div>';}
   card.innerHTML=h+tdoc+hint;}
@@ -706,45 +1068,54 @@ function onKey(k){
 }
 
 function bufHTML(text,sels,primary,mode){const cls=new Array(text.length).fill('');
-  sels.forEach((s,i)=>{if(mode==='insert'){cls[s.h]+=' ibar';return;}
+  sels.forEach((s,i)=>{if(mode==='insert'||s.pt){if(s.h<text.length)cls[s.h]+=mode==='insert'?' ibar':i===primary?' hbar':' hbar2';return;}
     const[lo,hi]=rng(s);for(let j=lo;j<=hi;j++)cls[j]+=' sel';cls[s.h]+=i===primary?' cur':' cur2';});
   let out='<div class="ln">';
   for(let i=0;i<text.length;i++){const c=text[i],k=cls[i].trim();
     if(c==='\n'){out+='<span class="'+k+'"> </span></div>';if(i<text.length-1)out+='<div class="ln">';}
     else out+=k?'<span class="'+k+'">'+esc(c)+'</span>':esc(c);}
+  if(!text.endsWith('\n'))out+='</div>';
+  const endBar=sels.findIndex(s=>(s.pt||mode==='insert')&&s.h>=text.length);
+  if(endBar>=0)out+='<div class="ln"><span class="'+(mode==='insert'?'ibar':endBar===primary?'hbar':'hbar2')+'"> </span></div>';
   return out;}
 function goalHTML(d){
+  if(app.flavor==='hel'){const P=(a,h,p)=>p||a===h?{a,h:a,pt:true}:{a,h};
+    if(d.goalSel)return bufHTML(d.goalText,d.goalSel.map(([a,h,p])=>P(a,h,p)),0,'normal');
+    if(d.goalHead!==undefined)return bufHTML(d.goalText,[{a:d.goalHead,h:d.goalHead,pt:true}],0,'normal');}
   if(d.goalIn)return bufHTML(d.goalText,[{a:d.goalIn[0],h:d.goalIn[1]}],-1,'normal');
   if(d.goalSel)return bufHTML(d.goalText,d.goalSel.map(([a,h])=>({a,h})),0,'normal');
   if(d.goalHead!==undefined)return bufHTML(d.goalText,[pt(d.goalHead)],0,'normal');
   return bufHTML(d.goalText,[],0,'normal');}
-function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':'}[S.prompt.kind])+S.prompt.buf+'▏';
+function pendStr(S){if(S.prompt)return({s:'select:','/':'search:',':':':','?':'search back:',S:'split:',K:'keep:','A-K':'remove:'}[S.prompt.kind]||'')+S.prompt.buf+'▏';
   let p=S.pending;if(p===null)return S.count;if(p===' ')p='Space';p=p.replace('mr:','mr');return S.count+p;}
 
 function renderStages(){
-  $('stages').innerHTML=app.mode==='tutorial'?tutNav():STAGES.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>store.data.stars[d.id]).length;
+  $('stages').innerHTML=app.mode==='tutorial'?tutNav():cur().stages.map((st,si)=>{const open=unlocked(si),done=st.drills.filter(d=>prog().stars[d.id]).length;
     const on=app.mode==='ladder'&&app.d.si===si;
-    const dots=st.drills.map(d=>{const n=store.data.stars[d.id]||0;return'<button class="dot s'+n+(app.mode==='ladder'&&app.d===d?' here':'')+'" data-d="'+si+','+d.di+'" title="'+esc(d.task)+'" aria-label="Drill '+(d.di+1)+', '+n+' stars"'+(open?'':' disabled')+'>'+(n?n:'')+'</button>';}).join('');
+    const dots=st.drills.map(d=>{const n=prog().stars[d.id]||0;return'<button class="dot s'+n+(app.mode==='ladder'&&app.d===d?' here':'')+'" data-d="'+si+','+d.di+'" title="'+esc(d.task)+'" aria-label="Drill '+(d.di+1)+', '+n+' stars"'+(open?'':' disabled')+'>'+(n?n:'')+'</button>';}).join('');
     return'<div class="stage'+(on?' on':'')+(open?'':' locked')+'"><button class="stage-h" data-s="'+si+'"'+(open?'':' disabled')+'><span>'+(si+1)+'. '+esc(st.name)+'</span><span>'+done+'/'+st.drills.length+'</span></button><div class="dots">'+dots+'</div>'+(open?'':'<div class="lockmsg">Clear 60% of the previous stage</div>')+'</div>';}).join('');
-  const total=ALL.length*3,got=ALL.reduce((a,d)=>a+(store.data.stars[d.id]||0),0),f=got/total;
-  $('rank').innerHTML='<b>'+(f<.25?'Hunting for keys':f<.5?'Selects before acting':f<.8?'Thinks in selections':'hx native')+'</b>';
+  const total=cur().all.length*3,got=cur().all.reduce((a,d)=>a+(prog().stars[d.id]||0),0),f=got/total;
+  $('rank').innerHTML='<b>'+(f<.25?'Hunting for keys':f<.5?'Selects before acting':f<.8?'Thinks in selections':COPY[app.flavor].native)+'</b>';
   $('starcount').textContent='★ '+got+'/'+total;
   $('unlock').textContent=store.data.all?'Re-lock stages':'Unlock all stages';
-  $('wipe').textContent=app.wipeArmed?'Click again to confirm':'Reset progress';
+  $('wipe').textContent=app.wipeArmed?'Click again to confirm':app.flavor==='hel'?'Reset Hel progress':'Reset progress';
 }
 function render(){
   const d=app.d,S=app.S,sp=app.sprint,sprint=app.mode==='sprint';
+  $('fHelix').setAttribute('aria-pressed',app.flavor!=='hel');$('fHel').setAttribute('aria-pressed',app.flavor==='hel');
+  $('sub').textContent=COPY[app.flavor].sub;$('credit').innerHTML=COPY[app.flavor].credit;
   $('mTut').setAttribute('aria-pressed',app.mode==='tutorial');$('mLadder').setAttribute('aria-pressed',app.mode==='ladder');$('mSprint').setAttribute('aria-pressed',sprint);
   renderStages();
   if(app.mode==='tutorial'){renderTut();return;}
-  if(sprint&&sp.over){card.innerHTML='<div class="eyebrow"><span>Sprint over</span><span>best '+Math.max(store.data.sprint,sp.score)+'</span></div><div class="big">'+sp.score+'</div><p class="task">'+sp.count+' drills in 60 seconds.</p><div class="next">Press <kbd>Enter</kbd> to go again.</div><div class="focus-hint">Click here to focus, then type.</div>';return;}
-  const st=STAGES[d.si];let h='';
-  if(sprint)h+='<div class="eyebrow"><span>'+(sp.on?'':'Starts on your first key · ')+esc(st.name)+'</span><span>'+sp.left+'s · score '+sp.score+' · streak '+sp.streak+' · best '+store.data.sprint+'</span></div>';
-  else h+='<div class="eyebrow"><span>Stage '+(d.si+1)+' · '+esc(st.name)+'</span><span>drill '+(d.di+1)+' of '+st.drills.length+(store.data.stars[d.id]?' · best '+starStr(store.data.stars[d.id]):'')+'</span></div>';
+  if(sprint&&sp.over){card.innerHTML='<div class="eyebrow"><span>Sprint over</span><span>best '+Math.max(prog().sprint,sp.score)+'</span></div><div class="big">'+sp.score+'</div><p class="task">'+sp.count+' drills in 60 seconds.</p><div class="next">Press <kbd>Enter</kbd> to go again.</div><div class="focus-hint">Click here to focus, then type.</div>';return;}
+  const st=cur().stages[d.si];let h='';
+  if(sprint)h+='<div class="eyebrow"><span>'+(sp.on?'':'Starts on your first key · ')+esc(st.name)+'</span><span>'+sp.left+'s · score '+sp.score+' · streak '+sp.streak+' · best '+prog().sprint+'</span></div>';
+  else h+='<div class="eyebrow"><span>Stage '+(d.si+1)+' · '+esc(st.name)+'</span><span>drill '+(d.di+1)+' of '+st.drills.length+(prog().stars[d.id]?' · best '+starStr(prog().stars[d.id]):'')+'</span></div>';
   h+='<h2 class="task">'+esc(d.task)+'</h2>';
   h+='<div class="chips">'+(d.evil?'<span class="chip vim"><span class="lab">in vim</span><kbd>'+esc(d.evil)+'</kbd></span>':'');
-  if(app.peeked||app.solved)h+='<span class="chip hx"><span class="lab">hx</span>'+kbds(d.keys)+'</span>';
-  else if(!sprint)h+='<button class="link" id="peek">Show hx keys (caps this drill at ★★)</button>';
+  if(d.helixKeys&&d.helixKeys.join(' ')!==d.keys.join(' '))h+='<span class="chip helix"><span class="lab">in Helix</span>'+d.helixKeys.map(k=>'<kbd>'+esc(k.startsWith('A-')?'Alt-'+k.slice(2):k.startsWith('C-')?'Ctrl-'+k.slice(2):k)+'</kbd>').join(' ')+'</span>';
+  if(app.peeked||app.solved)h+='<span class="chip hx"><span class="lab">'+COPY[app.flavor].hx+'</span>'+kbds(d.keys)+'</span>';
+  else if(!sprint)h+='<button class="link" id="peek">Show '+COPY[app.flavor].hx+' keys (caps this drill at ★★)</button>';
   h+=docLink(DRILLDOC[d.id])+'</div>';
   if(app.peeked&&!app.solved&&d.mn)h+='<p class="mn"><b>Mnemonic</b> '+esc(d.mn)+'</p>';
   if(d.recall){
@@ -753,7 +1124,7 @@ function render(){
   }else{
     const over=S.keys>d.par;
     h+='<div class="panes"><section class="pane"><h3>Buffer</h3><div class="buf">'+bufHTML(S.text,S.sels,S.primary,S.mode)+'</div>'
-     +'<div class="statusline"><span class="modetag">'+({normal:'NOR',insert:'INS',select:'SEL'}[S.mode])+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel · <span class="'+(over?'over':'')+'">'+S.keys+' keys</span> · par '+d.par+'</span></div></section>'
+     +'<div class="statusline"><span class="modetag">'+modeTag(S)+'</span><span class="pend">'+esc(pendStr(S))+'</span><span class="right">'+S.sels.length+' sel · <span class="'+(over?'over':'')+'">'+S.keys+' keys</span> · par '+d.par+'</span></div></section>'
      +'<section class="pane"><h3>Target</h3><div class="buf goal">'+goalHTML(d)+'</div></section></div>';
     h+='<div class="tape">'+(app.tape.length?kbds(app.tape.slice(-28)):'<span class="none">Keys you press show up here.</span>')+'</div>';
   }
@@ -779,19 +1150,28 @@ function token(e){
 }
 card.addEventListener('keydown',e=>{const k=token(e);if(!k)return;e.preventDefault();onKey(k);render();});
 card.addEventListener('click',e=>{if(e.target.id==='peek'){app.peeked=true;render();}card.focus({preventScroll:true});});
-$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=store.data.tut||{};let li=TUTORIAL.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
+$('mTut').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='tutorial';const done=prog().tut||{};let li=cur().tutorial.findIndex((L,i)=>!done[i]);tutLoad(li<0?0:li,0);render();card.focus({preventScroll:true});});
 $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.l!==undefined){tutLoad(+b.dataset.l,0);render();card.focus({preventScroll:true});return;}
   if(app.mode==='sprint'){clearInterval(app.sprint.timer);app.mode='ladder';}
-  if(b.dataset.d){const[si,di]=b.dataset.d.split(',').map(Number);load(STAGES[si].drills[di]);}else load(firstOpen(+b.dataset.s));
+  if(b.dataset.d){const[si,di]=b.dataset.d.split(',').map(Number);load(cur().stages[si].drills[di]);}else load(firstOpen(+b.dataset.s));
   render();card.focus({preventScroll:true});});
 $('mLadder').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='ladder';load(firstOpen(app.d.si));render();card.focus({preventScroll:true});});
 $('mSprint').addEventListener('click',()=>{app.mode='sprint';sprintReset();render();card.focus({preventScroll:true});});
+function setFlavor(f){if(f===app.flavor)return;clearInterval(app.sprint.timer);app.sprint.on=false;
+  const si=app.d?app.d.si:0;app.flavor=f;store.data.flavor=f;store.save();app.wipeArmed=false;
+  if(app.mode==='tutorial'){tutLoad(Math.min(app.tut.li,cur().tutorial.length-1),0);}else{app.mode='ladder';let s2=Math.min(si,cur().stages.length-1);while(s2>0&&!unlocked(s2))s2--;load(firstOpen(s2));}
+  render();card.focus({preventScroll:true});}
+$('fHelix').addEventListener('click',()=>setFlavor('helix'));
+$('fHel').addEventListener('click',()=>setFlavor('hel'));
 $('unlock').addEventListener('click',()=>{store.data.all=!store.data.all;store.save();render();});
 $('wipe').addEventListener('click',()=>{if(!app.wipeArmed){app.wipeArmed=true;render();return;}
-  app.wipeArmed=false;store.data={stars:{},sprint:0,all:false};store.save();load(ALL[0]);render();});
+  app.wipeArmed=false;if(app.flavor==='hel')store.data.hel={stars:{},sprint:0,tut:{}};else Object.assign(store.data,{stars:{},sprint:0,tut:{}});store.data.all=false;store.save();load(cur().all[0]);render();});
 
-(function start(){let si=0;for(let i=0;i<STAGES.length;i++)if(unlocked(i)&&STAGES[i].drills.some(d=>!store.data.stars[d.id])){si=i;break;}
+(function start(){let q=null;try{q=new URLSearchParams(location.search).get('keys');}catch(e){}
+  app.flavor=q==='hel'?'hel':q==='helix'?'helix':store.data.flavor==='hel'?'hel':'helix';
+  if(q==='hel'||q==='helix'){store.data.flavor=app.flavor;store.save();}
+  let si=0;for(let i=0;i<cur().stages.length;i++)if(unlocked(i)&&cur().stages[i].drills.some(d=>!prog().stars[d.id])){si=i;break;}
   load(firstOpen(si));render();card.focus({preventScroll:true});})();
 </script>
 </body>
