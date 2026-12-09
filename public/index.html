@@ -187,6 +187,10 @@ function norm(S){
     else out.push(s);}
   S.primary=Math.max(0,out.findIndex(s=>s.p));S.sels=out.map(({a,h})=>({a,h}));
 }
+// Hel: a selection is a point between characters ({a:g,h:g,pt:true}) or an active region (inclusive a..h, as in Helix).
+// helCursor gives Emacs's view: 0-based point and mark gaps, mark null when there is no region.
+function helCursor(s){if(s.pt)return{point:s.h,mark:null};return s.h>=s.a?{point:s.h+1,mark:s.a}:{point:s.h,mark:s.a+1};}
+function helPoint(s){return helCursor(s).point;}
 function snap(S){S.undo.push({text:S.text,sels:S.sels.map(s=>({...s})),primary:S.primary});S.redo=[];}
 function applyEdits(S,eds){let out='',last=0;const pos=[];for(const e of eds){out+=S.text.slice(last,e.from);pos.push(out.length);out+=e.text;last=e.to;}out+=S.text.slice(last);S.text=out;return pos;}
 function mapPos(p,eds){let d=0;for(const e of eds){if(p>=e.to)d+=e.text.length-(e.to-e.from);else if(p>=e.from)return e.from+d;else break;}return p+d;}
