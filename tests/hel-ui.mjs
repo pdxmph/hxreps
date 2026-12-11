@@ -1,5 +1,4 @@
 // The Helix | Hel switch and per-flavour progress, in headless Chromium. Not deployed.
-// Hel mode is off (HEL_ON=false in public/index.html); set it to true before running this.
 // Run: PLAYWRIGHT=/path/to/playwright/index.mjs node tests/hel-ui.mjs
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
 import { fileURLToPath } from 'node:url';
