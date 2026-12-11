@@ -59,3 +59,7 @@ Workers Builds watches `pdxmph/hxreps` on `main` and runs `npx wrangler deploy` 
 - `node tests/hel-engine.mjs --drills` replays every recorded case, Hel drill and Hel tutorial lesson through the browser engine's Hel path. It compares the result with what real Hel did, and checks that real Hel's result meets each Hel drill's goal. It needs no Emacs.
 - `node tests/hel/record.mjs` rebuilds `tests/hel/fixtures.json` by running everything through the installed Hel in batch Emacs. It needs Emacs and Hel (the mini: `~/.config/emacs/elpa/hel-*`) and takes about 20 seconds. Re-run it after changing a Hel drill or lesson, after adding a case to `tests/hel/cases.json`, and whenever Hel updates. Then run `hel-engine.mjs` again. `node tests/hel/show.mjs [id]` prints the recorded results readably.
 - `tests/hel-ui.mjs` checks the Helix | Hel switch and per-keymap progress in headless Chromium. Run it the same way as `footer-layout.mjs`, which also checks the footer with Hel on.
+
+## Hel mode (off)
+
+Hel mode is switched off by `const HEL_ON=false` in `public/index.html`: the Helix | Hel switch is hidden, `?keys=hel` is ignored and everyone gets Helix. The Hel engine, drills, tests and visitors' saved Hel progress are untouched. Set it to `true` to bring the switch back; `tests/hel-ui.mjs` needs it on.

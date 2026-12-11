@@ -966,6 +966,9 @@ function helPrefix(S,p,k,ch,n,had){const t=S.text,N=t.length,each=f=>{for(const 
   if(p.startsWith('mr:'))return hSurroundEdit(S,p[3],ch);}
 /*ENGINE-END*/
 
+// Hel mode is switched off: the switch is hidden, ?keys=hel is ignored and everyone gets Helix.
+// The Hel engine, drills and saved Hel progress stay in place; set HEL_ON=true to bring it back.
+const HEL_ON=false;
 const cur=()=>FLAV[app.flavor];
 const KEY='helix-reps-v2';
 const store={data:{stars:{},sprint:0,all:false},
@@ -1158,7 +1161,7 @@ $('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   render();card.focus({preventScroll:true});});
 $('mLadder').addEventListener('click',()=>{clearInterval(app.sprint.timer);app.mode='ladder';load(firstOpen(app.d.si));render();card.focus({preventScroll:true});});
 $('mSprint').addEventListener('click',()=>{app.mode='sprint';sprintReset();render();card.focus({preventScroll:true});});
-function setFlavor(f){if(f===app.flavor)return;clearInterval(app.sprint.timer);app.sprint.on=false;
+function setFlavor(f){if(f==='hel'&&!HEL_ON)return;if(f===app.flavor)return;clearInterval(app.sprint.timer);app.sprint.on=false;
   const si=app.d?app.d.si:0;app.flavor=f;store.data.flavor=f;store.save();app.wipeArmed=false;
   if(app.mode==='tutorial'){tutLoad(Math.min(app.tut.li,cur().tutorial.length-1),0);}else{app.mode='ladder';let s2=Math.min(si,cur().stages.length-1);while(s2>0&&!unlocked(s2))s2--;load(firstOpen(s2));}
   render();card.focus({preventScroll:true});}
@@ -1169,8 +1172,9 @@ $('wipe').addEventListener('click',()=>{if(!app.wipeArmed){app.wipeArmed=true;re
   app.wipeArmed=false;if(app.flavor==='hel')store.data.hel={stars:{},sprint:0,tut:{}};else Object.assign(store.data,{stars:{},sprint:0,tut:{}});store.data.all=false;store.save();load(cur().all[0]);render();});
 
 (function start(){let q=null;try{q=new URLSearchParams(location.search).get('keys');}catch(e){}
+  if(!HEL_ON){document.querySelector('.modes .flavor').hidden=true;app.flavor='helix';}else{
   app.flavor=q==='hel'?'hel':q==='helix'?'helix':store.data.flavor==='hel'?'hel':'helix';
-  if(q==='hel'||q==='helix'){store.data.flavor=app.flavor;store.save();}
+  if(q==='hel'||q==='helix'){store.data.flavor=app.flavor;store.save();}}
   let si=0;for(let i=0;i<cur().stages.length;i++)if(unlocked(i)&&cur().stages[i].drills.some(d=>!prog().stars[d.id])){si=i;break;}
   load(firstOpen(si));render();card.focus({preventScroll:true});})();
 </script>
